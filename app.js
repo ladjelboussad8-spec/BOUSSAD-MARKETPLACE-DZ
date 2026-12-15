@@ -67,7 +67,14 @@ function setCategory(c){activeCategory=c;$('productsHeading').textContent=c==='Ø
 function stockEntries(p){return p.variantStock&&typeof p.variantStock==='object'?p.variantStock:null}
 function variantKey(color='',size='',custom=''){return [color,size,custom].map(x=>String(x||'').trim()).join('|||')}
 function getStock(p,color='',size='',custom=''){const vs=stockEntries(p);return vs?Number(vs[variantKey(color,size,custom)]||0):Number(p.stock||0)}
+function priceForQuantity(p,quantity){
+ const q=Number(quantity)||1;
 
+ if(q>=3)return Number(p.price3??p.price)||0;
+ if(q===2)return Number(p.price2??p.price)||0;
+
+ return Number(p.price)||0;
+}
 function productOptionControls(p){
  const mode=p.optionMode||'none';
  const colors=p.colors||[];
