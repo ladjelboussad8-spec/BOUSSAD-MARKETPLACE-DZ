@@ -159,9 +159,9 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
 /* حجم الشعار في الهاتف */
 @media(max-width:560px){
   #storeLogo{
-    width:58px;
-    height:58px;
-    flex:0 0 58px;
+    width:65px;
+    height:65px;
+    flex:0 0 65px;
   }
 
   .site-header{
