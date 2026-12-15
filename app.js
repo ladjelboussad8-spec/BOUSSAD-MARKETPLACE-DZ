@@ -202,6 +202,8 @@ edit.onclick=()=>{
 
  $('pName').value=p.name||'';
  $('pPrice').value=p.price||0;
+ $('pPrice2').value=p.price2??p.price??0;
+ $('pPrice3').value=p.price3??p.price??0;
  $('pMaxQty').value=p.maxQty||3;
  $('pCategory').value=p.category||'أخرى';
  $('pOptionMode').value=p.optionMode||'none';
