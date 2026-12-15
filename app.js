@@ -35,7 +35,37 @@ function productOptionControls(p){
  if(mode==='custom')html+=`<label>${esc(p.customLabel||'الخيار')}</label><select class="pick-custom"><option value="">اختر</option>${customs.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
  return html;
 }
+function renderProducts(){
+ const el=$('products');
+ el.replaceChildren();
 
+ const query=$('searchBox').value.trim().toLowerCase();
+ const sort=$('sortProducts').value;
+
+ let list=productsCache.filter(p=>{
+  const matchesCategory=
+   activeCategory==='الكل'||p.category===activeCategory;
+
+  const matchesSearch=
+   !query||
+   String(p.name||'').toLowerCase().includes(query)||
+   String(p.description||'').toLowerCase().includes(query);
+
+  return matchesCategory&&matchesSearch;
+ });
+
+ if(sort==='price-low')list.sort((a,b)=>Number(a.price)-Number(b.price));
+ else if(sort==='price-high')list.sort((a,b)=>Number(b.price)-Number(a.price));
+ else list.sort((a,b)=>dateOf(b)-dateOf(a));
+
+ if(!list.length){
+  el.innerHTML='<p class="muted">لا توجد منتجات في هذا القسم حالياً.</p>';
+ }else{
+  list.forEach(p=>el.append(cardFor(p)));
+ }
+
+ renderSponsored();
+}
 function cardFor(p){
  const card=document.createElement('article');
  card.className='card';
