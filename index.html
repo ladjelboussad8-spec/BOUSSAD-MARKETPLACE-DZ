@@ -92,8 +92,17 @@
       <div class="admin-tab hidden" id="sponsoredTab"><h3>المنتجات الممولة</h3><p class="muted">فعّل التمويل ليظهر المنتج تحت البحث وفوق الأقسام.</p><div id="sponsoredList"></div></div>
       <div class="admin-tab hidden" id="shippingTab">
         <h3>شركات التوصيل وأسعار التوصيل</h3>
-        <div class="form-grid"><div><label>اسم الشركة</label><input id="shipCompany"></div><div><label>سعر المنزل (دج)</label><input id="shipHome" type="number" min="0"></div><div><label>سعر المكتب (دج)</label><input id="shipOffice" type="number" min="0"></div></div>
-        <button id="addShipCompanyBtn">إضافة الشركة</button><div id="shippingCompanies"></div>
+        <div class="form-grid">
+  <div>
+    <label>اسم شركة التوصيل</label>
+    <input id="shipCompany" placeholder="اسم الشركة">
+  </div>
+</div>
+
+<p class="muted">بعد إضافة الشركة، أدخل سعر التوصيل للمنزل وسعر المكتب لكل ولاية على حدة.</p>
+
+<button id="addShipCompanyBtn">إضافة الشركة</button>
+<div id="shippingCompanies"></div>
       </div>
       <div class="admin-tab hidden" id="statsTab"><h3>إحصائيات الشهر الحالي</h3><div class="stats-grid"><div class="stat"><span>الطلبات هذا الشهر</span><b id="monthOrders">0</b></div><div class="stat"><span>الطلبات المؤكدة/المسلّمة</span><b id="monthConfirmed">0</b></div><div class="stat"><span>قيمة الطلبات المسلّمة</span><b id="monthRevenue">0 دج</b></div></div></div>
       <div class="admin-tab hidden" id="ordersTab"><h3>الطلبات الواردة</h3><button class="secondary" id="reloadOrdersBtn">تحديث الطلبات</button><div id="ordersList"></div></div>
