@@ -179,7 +179,7 @@ edit.onclick=()=>{
 
  $('pStock').value=p.stock||0;
  $('addProductBtn').textContent='حفظ التعديلات';
-
+$('cancelEditBtn').classList.remove('hidden');
  document.querySelector('[data-admin-tab="productTab"]').click();
  $('productTab').scrollIntoView({behavior:'smooth'});
 };
