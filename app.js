@@ -760,6 +760,8 @@ $('addProductBtn').onclick=async()=>{
 
  const name=$('pName').value.trim();
  const price=Number($('pPrice').value);
+ const price2=$('pPrice2').value===''?price:Number($('pPrice2').value);
+const price3=$('pPrice3').value===''?price:Number($('pPrice3').value);
  const mode=$('pOptionMode').value;
  const category=$('pCategory').value;
  const maxQty=Number($('pMaxQty').value);
