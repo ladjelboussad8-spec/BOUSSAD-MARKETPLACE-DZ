@@ -153,7 +153,36 @@ const makeLine=()=>({
  if(isAdmin()){
    const admin=document.createElement('div');
    admin.className='admin-product-actions';
+   const edit=document.createElement('button');
+edit.className='secondary';
+edit.textContent='تعديل المنتج';
+edit.onclick=()=>{
+ editingProductId=p.id;
 
+ $('pName').value=p.name||'';
+ $('pPrice').value=p.price||0;
+ $('pMaxQty').value=p.maxQty||3;
+ $('pCategory').value=p.category||'أخرى';
+ $('pOptionMode').value=p.optionMode||'none';
+ $('pColors').value=(p.colors||[]).join('، ');
+ $('pSizes').value=(p.sizes||[]).join('، ');
+ $('pCustomLabel').value=p.customLabel||'';
+ $('pCustomValues').value=(p.customValues||[]).join('، ');
+ $('pDesc').value=p.description||'';
+
+ updateVariantEditor();
+
+ document.querySelectorAll('[data-stock-key]').forEach(inp=>{
+  const key=decodeURIComponent(inp.dataset.stockKey);
+  inp.value=Number(p.variantStock?.[key]||0);
+ });
+
+ $('pStock').value=p.stock||0;
+ $('addProductBtn').textContent='حفظ التعديلات';
+
+ document.querySelector('[data-admin-tab="productTab"]').click();
+ $('productTab').scrollIntoView({behavior:'smooth'});
+};
    const promo=document.createElement('button');
    promo.className='secondary';
    promo.textContent=p.sponsored?'إلغاء التمويل':'تمييز كمنتج ممول';
