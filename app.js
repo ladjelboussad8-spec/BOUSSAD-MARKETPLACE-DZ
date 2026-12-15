@@ -300,13 +300,24 @@ function addLineToCart(line){
   if(getStock(p,unit.color,unit.size,unit.custom)<1)
    return alert('أحد اختيارات القطع غير متوفر في المخزون.');
  }
+const existing=cart.find(x=>x.id===line.id);
 
+if(existing){
+ const combined=[...existing.units,...units];
+
+ if(combined.length>maxQty){
+  return alert(`الحد الأقصى لهذا المنتج هو ${maxQty} قطع.`);
+ }
+
+ existing.units=combined;
+ existing.quantity=combined.length;
+}else{
  cart.push({
   ...line,
   quantity,
   units
  });
-
+}
  renderCart();
 }
 function renderCart(){
