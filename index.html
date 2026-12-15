@@ -96,7 +96,11 @@
         <h3>إضافة منتج</h3>
         <div class="form-grid">
           <div><label>اسم المنتج</label><input id="pName" placeholder="اسم المنتج"></div>
-          <div><label>السعر بالدينار</label><input id="pPrice" type="number" min="0" placeholder="السعر"></div>
+          <div><label>السعر للقطعة الواحدة</label><input id="pPrice" type="number" min="0" placeholder="مثلاً 2000"></div>
+
+<div><label>سعر القطعة عند شراء قطعتين</label><input id="pPrice2" type="number" min="0" placeholder="مثلاً 1900"></div>
+
+<div><label>سعر القطعة عند شراء 3 قطع أو أكثر</label><input id="pPrice3" type="number" min="0" placeholder="مثلاً 1800"></div>
 <div><label>أقصى كمية للطلب</label><input id="pMaxQty" type="number" min="1" max="99" value="3"></div>
           <div><label>القسم</label><select id="pCategory"></select></div>
           <div><label>نوع الخيارات</label><select id="pOptionMode"><option value="none">بدون خيارات</option><option value="color">ألوان فقط</option><option value="size">قياسات/أحجام فقط</option><option value="color_size">لون + قياس</option><option value="custom">خيارات أخرى (موديل/سعة...)</option></select></div>
