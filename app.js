@@ -201,7 +201,7 @@ edit.onclick=()=>{
      }
    };
 
-   admin.append(promo,del);
+   admin.append(edit,promo,del);
    card.append(admin);
  }
 
