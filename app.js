@@ -157,10 +157,7 @@ function cardFor(p){
 
  const price=document.createElement('p');
  price.className='price';
- price.textContent=
- 'قطعة واحدة: '+money(p.price)+
- ' | قطعتان: '+money(p.price2??p.price)+
- ' للقطعة | 3 قطع فأكثر: '+money(p.price3??p.price)+' للقطعة'; 
+ price.textContent=money(p.price); 
 const makeLine=()=>({
    id:p.id,
    name:p.name,
