@@ -429,7 +429,10 @@ function getSelectedDelivery(){
 
 function refreshCheckoutSummary(){
  const quantity=cart.reduce((s,x)=>s+x.quantity,0);
- const subtotal=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const subtotal=cart.reduce((sum,line)=>{
+ const p=productsCache.find(x=>x.id===line.id);
+ return sum+priceForQuantity(p||{price:line.price},line.quantity)*line.quantity;
+},0);
  const delivery=getSelectedDelivery();
 
  $('deliveryPriceInfo').textContent=delivery
