@@ -474,7 +474,16 @@ function renderCheckoutOptions(){
   const title=document.createElement('b');
   title.textContent=line.name;
   box.append(title);
+  const priceInfo=document.createElement('p');
+priceInfo.className='muted';
 
+const unitPrice=priceForQuantity(p,line.quantity);
+
+priceInfo.textContent=line.quantity>1
+ ? money(unitPrice)+' للقطعة'
+ : '';
+
+box.append(priceInfo);
   function available(field,v,unit){
    const colors=p.colors||[];
    const sizes=p.sizes||[];
