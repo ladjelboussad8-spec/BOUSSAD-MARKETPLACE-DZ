@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7f5ef">
+<title>BOUSSAD MARKETPLACE DZ | سوقك الإلكتروني</title><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="site-header">
+  <button class="icon-btn" id="menuBtn" aria-label="الأقسام">☰</button>
+  <img id="storeLogo" alt="شعار المتجر">
+  <div class="brand"><h1>BOUSSAD MARKETPLACE DZ</h1><p>تسوّق بذكاء .. عيش أفضل</p></div>
+  <button class="icon-btn" id="searchToggle" aria-label="بحث">⌕</button>
+  <button class="cart-head" id="openCartBtn">🛒 السلة <b id="cartCount">0</b></button>
+  <button class="secondary admin-login" id="loginBtn">دخول الإدارة</button>
+  <button class="secondary hidden" id="logoutBtn">خروج</button>
+</header>
+<main>
+  <div class="toolbar" id="searchToolbar"><input id="searchBox" placeholder="ابحث عن منتج..."><button class="secondary" id="refreshBtn">تحديث</button></div>
+
+  <!-- يظهر هذا القسم دائماً تحت البحث وفوق الأقسام -->
+  <section id="sponsoredSection" class="sponsored-section">
+    <div class="section-heading"><div><h2>⭐ المنتجات الممولة</h2><p>منتجات مميزة من المتجر</p></div></div>
+    <div id="sponsoredProducts" class="grid sponsored-grid"><p class="muted">جار التحميل...</p></div>
+  </section>
+
+  <section class="category-section" id="categorySection">
+    <div class="section-heading"><div><h2>تسوق حسب القسم</h2><p>اختر القسم الذي تبحث عنه</p></div></div>
+    <div class="category-grid" id="categoryGrid"></div>
+  </section>
+
+  <section class="products-section" id="productsSection">
+    <div class="section-heading"><div><h2 id="productsHeading">كل المنتجات</h2><p>اكتشف المنتجات المتاحة حالياً</p></div></div>
+    <div class="filter-row" id="filterRow"></div>
+    <select id="sortProducts" class="sort-select"><option value="newest">الأحدث أولاً</option><option value="price-low">السعر: من الأقل إلى الأعلى</option><option value="price-high">السعر: من الأعلى إلى الأقل</option></select>
+    <div id="products" class="grid"><p class="muted">جار تحميل المنتجات...</p></div>
+  </section>
+
+  <section id="cartPanel" class="panel hidden">
+    <div class="section-heading"><h2>سلة المشتريات</h2><button class="secondary" id="closeCartBtn">إغلاق</button></div>
+    <div id="cartItems"></div><div class="cart-total" id="cartTotal">المجموع: 0 دج</div>
+    <button id="checkoutCartBtn" class="wide">إتمام الطلب</button>
+  </section>
+
+  <section id="checkoutPanel" class="panel hidden">
+    <div class="section-heading"><h2>معلومات الزبون وإتمام الطلب</h2><button class="secondary" id="closeCheckoutBtn">إغلاق</button></div>
+    <form id="checkoutForm">
+      <div class="form-grid">
+        <div><label for="customerName">الاسم واللقب *</label><input id="customerName" required autocomplete="name"></div>
+        <div><label for="customerPhone">رقم الهاتف *</label><input id="customerPhone" required inputmode="tel" placeholder="05 أو 06 أو 07xxxxxxxx"></div>
+        <div><label for="customerWilaya">الولاية *</label><select id="customerWilaya" required></select></div>
+        <div><label for="customerCommune">البلدية *</label><input id="customerCommune" required placeholder="اكتب اسم البلدية"></div>
+        <div class="full"><label for="customerAddress">العنوان بالتفصيل *</label><input id="customerAddress" required placeholder="الحي، الشارع، رقم المنزل"></div>
+        <div><label for="deliveryType">طريقة التوصيل</label><select id="deliveryType"><option value="المنزل">التوصيل للمنزل</option><option value="المكتب">الاستلام من مكتب التوصيل</option></select></div>
+        <div><label for="customerNote">ملاحظات (اختياري)</label><input id="customerNote" placeholder="أي معلومات إضافية"></div>
+      </div>
+      <div id="checkoutSummary" class="checkout-summary"></div>
+      <button type="submit" class="wide" id="submitOrderBtn">إرسال الطلب</button>
+    </form>
+  </section>
+
+  <section id="adminPanel" class="panel hidden">
+    <div class="section-heading"><h2>لوحة الإدارة</h2><span class="admin-mark">إدارة المتجر</span></div>
+    <div class="admin-tiles">
+      <button class="admin-tile" data-admin-tab="productTab"><span>➕</span><b>إضافة منتج</b><small>المنتجات والخيارات والمخزون</small></button>
+      <button class="admin-tile" data-admin-tab="sponsoredTab"><span>⭐</span><b>المنتجات الممولة</b><small>إدارة المنتجات المميزة</small></button>
+      <button class="admin-tile" data-admin-tab="shippingTab"><span>🚚</span><b>شركات التوصيل والأسعار</b><small>إدارة شركات التوصيل</small></button>
+      <button class="admin-tile" data-admin-tab="statsTab"><span>📊</span><b>إحصائيات الشهر</b><small>عدد الطلبات والمبيعات</small></button>
+      <button class="admin-tile" data-admin-tab="ordersTab"><span>📦</span><b>الطلبات الواردة</b><small>تأكيد الطلبات وإدارة حالتها</small></button>
+      <button class="admin-tile" data-admin-tab="settingsTab"><span>⚙️</span><b>إعدادات المتجر</b><small>شعار المتجر</small></button>
+    </div>
+    <div id="adminTabs">
+      <div class="admin-tab hidden" id="productTab">
+        <h3>إضافة منتج</h3>
+        <div class="form-grid">
+          <div><label>اسم المنتج</label><input id="pName" placeholder="اسم المنتج"></div>
+          <div><label>السعر بالدينار</label><input id="pPrice" type="number" min="0" placeholder="السعر"></div>
+          <div><label>القسم</label><select id="pCategory"></select></div>
+          <div><label>نوع الخيارات</label><select id="pOptionMode"><option value="none">بدون خيارات</option><option value="color">ألوان فقط</option><option value="size">قياسات/أحجام فقط</option><option value="color_size">لون + قياس</option><option value="custom">خيارات أخرى (موديل/سعة...)</option></select></div>
+          <div><label>الألوان (افصل بينها بفاصلة)</label><input id="pColors" placeholder="أسود، أبيض، أحمر"></div>
+          <div><label>القياسات أو الأحجام (افصل بينها بفاصلة)</label><input id="pSizes" placeholder="S، M، L، XL أو 40، 41"></div>
+          <div><label>اسم الخيار الآخر</label><input id="pCustomLabel" placeholder="مثلاً: السعة أو الموديل"></div>
+          <div><label>قيم الخيار الآخر (افصل بينها بفاصلة)</label><input id="pCustomValues" placeholder="128GB، 256GB"></div>
+          <div><label>الصور (حتى 5)</label><input id="pImages" type="file" accept="image/*" multiple><small class="muted">تُضغط الصور قبل حفظها في Firestore.</small></div>
+        </div>
+        <div id="variantStockEditor" class="variant-editor"></div>
+        <div id="simpleStockWrap"><label>الكمية المتوفرة</label><input id="pStock" type="number" min="0" value="0"></div>
+        <label>وصف المنتج</label><textarea id="pDesc" rows="3" placeholder="وصف مختصر"></textarea>
+        <button id="addProductBtn">حفظ المنتج</button><div id="adminMessage" class="notice hidden"></div>
+      </div>
+      <div class="admin-tab hidden" id="sponsoredTab"><h3>المنتجات الممولة</h3><p class="muted">فعّل التمويل ليظهر المنتج تحت البحث وفوق الأقسام.</p><div id="sponsoredList"></div></div>
+      <div class="admin-tab hidden" id="shippingTab">
+        <h3>شركات التوصيل وأسعار التوصيل</h3>
+        <div class="form-grid"><div><label>اسم الشركة</label><input id="shipCompany"></div><div><label>سعر المنزل (دج)</label><input id="shipHome" type="number" min="0"></div><div><label>سعر المكتب (دج)</label><input id="shipOffice" type="number" min="0"></div></div>
+        <button id="addShipCompanyBtn">إضافة الشركة</button><div id="shippingCompanies"></div>
+      </div>
+      <div class="admin-tab hidden" id="statsTab"><h3>إحصائيات الشهر الحالي</h3><div class="stats-grid"><div class="stat"><span>الطلبات هذا الشهر</span><b id="monthOrders">0</b></div><div class="stat"><span>الطلبات المؤكدة/المسلّمة</span><b id="monthConfirmed">0</b></div><div class="stat"><span>قيمة الطلبات المسلّمة</span><b id="monthRevenue">0 دج</b></div></div></div>
+      <div class="admin-tab hidden" id="ordersTab"><h3>الطلبات الواردة</h3><button class="secondary" id="reloadOrdersBtn">تحديث الطلبات</button><div id="ordersList"></div></div>
+      <div class="admin-tab hidden" id="settingsTab"><h3>شعار المتجر</h3><label>اختر صورة الشعار</label><input type="file" id="logoFile" accept="image/*"><button id="saveLogoBtn">حفظ الشعار</button></div>
+    </div>
+  </section>
+</main>
+<nav class="bottom-nav">
+  <a href="#" class="nav-item"><span>⌂</span><b>الرئيسية</b></a><a href="#categorySection" class="nav-item"><span>▦</span><b>الأقسام</b></a><a href="#productsSection" class="nav-item"><span>▣</span><b>المنتجات</b></a><button class="nav-item nav-button" id="navCartBtn"><span>🛒</span><b>السلة</b></button><a href="#adminPanel" class="nav-item"><span>♙</span><b>الإدارة</b></a>
+</nav>
+<footer>© BOUSSAD MARKETPLACE DZ</footer>
+<script type="module" src="./app.js"></script>
+</body></html>
