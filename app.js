@@ -819,6 +819,8 @@ const price3=$('pPrice3').value===''?price:Number($('pPrice3').value);
   const payload={
     name,
     price,
+    price2,
+    price3,
     stock,
     maxQty,
     description:$('pDesc').value.trim(),
