@@ -881,23 +881,83 @@ $('addShipCompanyBtn').onclick=async()=>{
 };
 async function loadOrders(){if(!isAdmin())return;try{const snap=await getDocs(collection(db,'orders'));ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));ordersCache.sort((a,b)=>dateOf(b)-dateOf(a));renderOrders();renderStats()}catch(e){$('ordersList').textContent='تعذر تحميل الطلبات: '+e.message}}
 function renderOrders(){
- $('ordersList').replaceChildren();if(!ordersCache.length){$('ordersList').textContent='لا توجد طلبات حالياً.';return}
- ordersCache.forEach(o=>{const row=document.createElement('div');row.className='order';const items=o.items||[{productId:o.productId,productName:o.productName,quantity:o.quantity||1,unitPrice:(o.total||0)/(o.quantity||1)}];const lines=items.map(x=>`${x.productName||'منتج'} × ${x.quantity}${[x.color,x.size,x.custom].filter(Boolean).length?' ('+[x.color,x.size,x.custom].filter(Boolean).join(' / ')+')':''}`).join('، ');
-const details=document.createElement('div');
-details.innerHTML=`
- <b>${esc(o.customerName||'')}</b> — ${esc(o.phone||'')}
- <p>${esc(lines)}</p>
- <p>${esc(o.wilaya||'')}، ${esc(o.commune||'')}، ${esc(o.address||'')}</p>
- <p>طريقة التوصيل: ${esc(o.deliveryType||'')}</p>
- <p>شركة التوصيل: ${esc(o.deliveryCompany||'غير محددة')}</p>
- <p>مجموع المنتجات: ${money(o.productSubtotal??o.total)}</p>
- <p>سعر التوصيل: ${money(o.shippingCost||0)}</p>
- <p><b>الإجمالي النهائي: ${money(o.total)}</b></p>
-`;
- const status=document.createElement('select');['جديد','مؤكد','قيد التوصيل','تم التسليم','ملغى'].forEach(s=>{const op=document.createElement('option');op.value=s;op.textContent=s;op.selected=(o.status||'جديد')===s;status.append(op)});
- const save=document.createElement('button');save.textContent='حفظ الحالة';save.onclick=()=>changeOrderStatus(o,status.value,save);
- row.append(details,status,save);$('ordersList').append(row)
- })
+ $('ordersList').replaceChildren();
+
+ if(!ordersCache.length){
+  $('ordersList').textContent='لا توجد طلبات حالياً.';
+  return;
+ }
+
+ ordersCache.forEach(o=>{
+  const row=document.createElement('div');
+  row.className='order';
+
+  const items=o.items||[{
+   productId:o.productId,
+   productName:o.productName,
+   quantity:o.quantity||1,
+   unitPrice:(o.productSubtotal??o.total??0)/(o.quantity||1)
+  }];
+
+  const details=document.createElement('div');
+
+  const heading=document.createElement('b');
+  heading.textContent=(o.customerName||'')+' — '+(o.phone||'');
+
+  details.append(heading);
+
+  const productList=document.createElement('div');
+  productList.className='order-products';
+
+  items.forEach((item,index)=>{
+   const part=document.createElement('p');
+
+   const choices=[
+    item.color,
+    item.size,
+    item.custom
+   ].filter(Boolean).join(' / ');
+
+   part.textContent=
+    `القطعة ${index+1}: ${item.productName||'منتج'}`
+    +(choices?' — '+choices:'')
+    +' — '+money(item.unitPrice||0);
+
+   productList.append(part);
+  });
+
+  details.append(productList);
+
+  const info=document.createElement('div');
+  info.innerHTML=`
+   <p>الولاية: ${esc(o.wilaya||'')}</p>
+   <p>البلدية: ${esc(o.commune||'')}</p>
+   <p>العنوان: ${esc(o.address||'')}</p>
+   <p>طريقة التوصيل: ${esc(o.deliveryType||'')}</p>
+   <p>شركة التوصيل: ${esc(o.deliveryCompany||'غير محددة')}</p>
+   <p>مجموع المنتجات: ${money(o.productSubtotal??o.total)}</p>
+   <p>سعر التوصيل: ${money(o.shippingCost||0)}</p>
+   <p><b>الإجمالي النهائي: ${money(o.total)}</b></p>
+   <p>حالة المخزون: ${o.inventoryDeducted?'تم خصمه':'لم يُخصم بعد'}</p>
+  `;
+
+  const status=document.createElement('select');
+
+  ['جديد','مؤكد','قيد التوصيل','تم التسليم','ملغى'].forEach(s=>{
+   const op=document.createElement('option');
+   op.value=s;
+   op.textContent=s;
+   op.selected=(o.status||'جديد')===s;
+   status.append(op);
+  });
+
+  const save=document.createElement('button');
+  save.textContent='حفظ الحالة';
+  save.onclick=()=>changeOrderStatus(o,status.value,save);
+
+  row.append(details,info,status,save);
+  $('ordersList').append(row);
+ });
 }
 async function changeOrderStatus(order,newStatus,button){
  if(!isAdmin())return;
