@@ -945,6 +945,109 @@ $('addShipCompanyBtn').onclick=async()=>{
   }
 };
 async function loadOrders(){if(!isAdmin())return;try{const snap=await getDocs(collection(db,'orders'));ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));ordersCache.sort((a,b)=>dateOf(b)-dateOf(a));renderOrders();renderStats()}catch(e){$('ordersList').textContent='تعذر تحميل الطلبات: '+e.message}}
+async function deleteOrderSafely(order){
+ if(!isAdmin())return;
+
+ if(!confirm('هل تريد حذف هذه الطلبية نهائياً؟'))return;
+
+ try{
+  await runTransaction(db,async tx=>{
+   const orderRef=doc(db,'orders',order.id);
+   const orderSnap=await tx.get(orderRef);
+
+   if(!orderSnap.exists())
+    throw Error('الطلبية غير موجودة.');
+
+   const data=orderSnap.data();
+
+   let lines=data.items||[{
+    productId:data.productId,
+    productName:data.productName,
+    quantity:data.quantity||1,
+    color:'',
+    size:'',
+    custom:''
+   }];
+
+   const ids=[...new Set(lines.map(x=>x.productId))];
+   const refs=ids.map(id=>doc(db,'products',id));
+   const snaps=[];
+
+   if(data.inventoryDeducted){
+    for(const ref of refs){
+     snaps.push(await tx.get(ref));
+    }
+
+    const products=new Map(
+     snaps.map((s,i)=>[ids[i],s])
+    );
+
+    const changes=new Map();
+
+    for(const line of lines){
+     const pSnap=products.get(line.productId);
+
+     if(!pSnap?.exists())
+      throw Error('تعذر إعادة المخزون: أحد المنتجات غير موجود.');
+
+     const p=pSnap.data();
+     const q=Number(line.quantity)||1;
+     const mode=p.optionMode||'none';
+
+     const change=changes.get(line.productId)||{
+      stock:0,
+      variants:{}
+     };
+
+     if(mode==='none'){
+      change.stock+=q;
+     }else{
+      const key=line.variantKey||variantKey(
+       line.color,line.size,line.custom
+      );
+
+      if(!key||!p.variantStock?.hasOwnProperty(key))
+       throw Error('تعذر تحديد اختيار المخزون لإحدى القطع.');
+
+      change.variants[key]=(change.variants[key]||0)+q;
+     }
+
+     changes.set(line.productId,change);
+    }
+
+    for(const [id,change] of changes){
+     const p=products.get(id).data();
+     const update={};
+
+     if(change.stock)
+      update.stock=Number(p.stock||0)+change.stock;
+
+     if(Object.keys(change.variants).length){
+      const variants={...(p.variantStock||{})};
+
+      for(const [key,q] of Object.entries(change.variants)){
+       variants[key]=Number(variants[key]||0)+q;
+      }
+
+      update.variantStock=variants;
+      update.stock=Object.values(variants)
+       .reduce((sum,n)=>sum+Number(n||0),0);
+     }
+
+     tx.update(doc(db,'products',id),update);
+    }
+   }
+
+   tx.delete(orderRef);
+  });
+
+  await Promise.all([loadOrders(),loadProducts()]);
+  alert('تم حذف الطلبية بنجاح.');
+
+ }catch(err){
+  alert('تعذر حذف الطلبية: '+err.message);
+ }
+}
 function renderOrders(){
  $('ordersList').replaceChildren();
 
