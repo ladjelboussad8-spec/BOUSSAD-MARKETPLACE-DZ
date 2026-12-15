@@ -249,6 +249,7 @@ function refreshCheckoutSummary(){
   `عدد القطع: ${quantity} — المنتجات: ${money(subtotal)} — التوصيل: ${delivery?money(delivery.cost):'غير محدد'} — الإجمالي: ${money(subtotal+(delivery?.cost||0))}`;
 }
 
+
 function renderCheckoutOptions(){
  const el=$('checkoutProductOptions');
  el.replaceChildren();
@@ -256,6 +257,8 @@ function renderCheckoutOptions(){
  cart.forEach((line,index)=>{
   const p=productsCache.find(x=>x.id===line.id);
   if(!p)return;
+
+  const mode=p.optionMode||'none';
 
   const box=document.createElement('div');
   box.className='checkout-item-options';
@@ -266,6 +269,53 @@ function renderCheckoutOptions(){
   const opts=document.createElement('div');
   opts.className='product-options';
   opts.innerHTML=productOptionControls(p);
+
+  function available(field,v){
+   const colors=p.colors||[];
+   const sizes=p.sizes||[];
+
+   if(mode==='color_size'){
+    if(field==='color'){
+     return line.size
+      ?getStock(p,v,line.size)>=line.quantity
+      :sizes.some(s=>getStock(p,v,s)>=line.quantity);
+    }
+    if(field==='size'){
+     return line.color
+      ?getStock(p,line.color,v)>=line.quantity
+      :colors.some(c=>getStock(p,c,v)>=line.quantity);
+    }
+   }
+
+   if(field==='color')return getStock(p,v,'')>=line.quantity;
+   if(field==='size')return getStock(p,'',v)>=line.quantity;
+   if(field==='custom')return getStock(p,'','',v)>=line.quantity;
+
+   return true;
+  }
+
+  function updateButtons(){
+   opts.querySelectorAll('.variant-choice').forEach(btn=>{
+    const field=btn.dataset.field;
+    const v=btn.dataset.value;
+
+    btn.classList.toggle('selected',line[field]===v);
+    btn.disabled=!available(field,v);
+   });
+  }
+
+  opts.addEventListener('click',e=>{
+   const btn=e.target.closest('.variant-choice');
+   if(!btn||btn.disabled)return;
+
+   const field=btn.dataset.field;
+   line[field]=btn.dataset.value;
+   line.variantKey=variantKey(line.color,line.size,line.custom);
+
+   renderCheckoutOptions();
+  });
+
+  updateButtons();
 
   const qty=document.createElement('div');
   qty.className='checkout-qty';
@@ -282,56 +332,42 @@ function renderCheckoutOptions(){
   plus.type='button';
   plus.textContent='+';
 
-  function selected(){
-   return {
-    color:opts.querySelector('.pick-color')?.value||'',
-    size:opts.querySelector('.pick-size')?.value||'',
-    custom:opts.querySelector('.pick-custom')?.value||''
-   };
-  }
-
-  function valid(s){
-   const mode=p.optionMode||'none';
-   return (!['color','color_size'].includes(mode)||s.color)&&
-    (!['size','color_size'].includes(mode)||s.size)&&
-    (mode!=='custom'||s.custom);
-  }
-
-  function update(){
-   const s=selected();
-   line.color=s.color;
-   line.size=s.size;
-   line.custom=s.custom;
-   line.variantKey=variantKey(s.color,s.size,s.custom);
-   refreshCheckoutSummary();
-  }
-
   minus.onclick=()=>{
    if(line.quantity>1){
     line.quantity--;
-    value.textContent=line.quantity;
-    refreshCheckoutSummary();
+    renderCheckoutOptions();
    }
   };
 
   plus.onclick=()=>{
-   const s=selected();
-   if(!valid(s))return alert('اختر اللون أو القياس أولاً.');
-   const limit=Math.min(Number(p.maxQty)||3,getStock(p,s.color,s.size,s.custom));
+   if(!line.color&&['color','color_size'].includes(mode))
+    return alert('اختر اللون أولاً.');
+
+   if(!line.size&&['size','color_size'].includes(mode))
+    return alert('اختر القياس أولاً.');
+
+   if(!line.custom&&mode==='custom')
+    return alert('اختر الخيار أولاً.');
+
+   const stock=getStock(p,line.color,line.size,line.custom);
+   const limit=Math.min(Number(p.maxQty)||3,stock);
+
    if(line.quantity<limit){
     line.quantity++;
-    value.textContent=line.quantity;
-    refreshCheckoutSummary();
-   }else alert('بلغت الحد الأقصى أو نفد المخزون.');
+    renderCheckoutOptions();
+   }else{
+    alert('بلغت الحد الأقصى أو نفد المخزون.');
+   }
   };
 
-  opts.addEventListener('change',update);
   qty.append(minus,value,plus);
   box.append(title,opts,qty);
   el.append(box);
  });
+
  refreshCheckoutSummary();
 }
+
 
 function openCheckout(){
  if(!cart.length)return alert('السلة فارغة.');
