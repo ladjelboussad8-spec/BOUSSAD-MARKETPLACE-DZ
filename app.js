@@ -133,7 +133,7 @@ function renderProducts(){
 }
 function cardFor(p){
  const card=document.createElement('article');
- card.className='card';
+ card.className='card product-display-card';
 
  const imgs=Array.isArray(p.images)&&p.images.length
    ?p.images
