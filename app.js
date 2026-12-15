@@ -784,7 +784,8 @@ $('addProductBtn').onclick=async()=>{
   updateVariantEditor();
 
   notice('تم حفظ المنتج أو تعديل بياناته بنجاح.');
-  await loadProducts();catch(err){
+  await loadProducts();
+ }catch(err){
   alert('تعذر حفظ المنتج: '+err.message);
  }finally{
   btn.disabled=false;
