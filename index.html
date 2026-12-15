@@ -53,7 +53,11 @@ footer{text-align:center;color:var(--muted);padding:35px 10px}
       <div><label>اسم المنتج</label><input id="pName" placeholder="اسم المنتج"></div>
       <div><label>السعر بالدينار الجزائري</label><input id="pPrice" type="number" min="0" placeholder="السعر"></div>
       <div><label>الكمية المتوفرة</label><input id="pStock" type="number" min="0" placeholder="الكمية"></div>
-      <div><label>صورة المنتج</label><input id="pImage" type="file" accept="image/*"></div>
+      <div>
+  <label>صور المنتج (حتى 5 صور)</label>
+  <input id="pImage" type="file" accept="image/*" multiple>
+  <small class="muted">اختر حتى 5 صور، وسيتم ضغطها تلقائيًا قبل الحفظ.</small>
+      </div>
     </div>
     <label>وصف المنتج</label><textarea id="pDesc" rows="3" placeholder="وصف مختصر"></textarea>
     <button id="addProductBtn">حفظ المنتج</button>
