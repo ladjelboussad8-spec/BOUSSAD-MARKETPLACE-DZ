@@ -50,7 +50,24 @@
         <div><label for="customerWilaya">الولاية *</label><select id="customerWilaya" required></select></div>
         <div><label for="customerCommune">البلدية *</label><input id="customerCommune" required placeholder="اكتب اسم البلدية"></div>
         <div class="full"><label for="customerAddress">العنوان بالتفصيل *</label><input id="customerAddress" required placeholder="الحي، الشارع، رقم المنزل"></div>
-        <div><label for="deliveryType">طريقة التوصيل</label><select id="deliveryType"><option value="المنزل">التوصيل للمنزل</option><option value="المكتب">الاستلام من مكتب التوصيل</option></select></div>
+        <div>
+<label for="deliveryType">طريقة التوصيل</label>
+<select id="deliveryType">
+<option value="المنزل">التوصيل للمنزل</option>
+<option value="المكتب">الاستلام من مكتب التوصيل</option>
+</select>
+</div>
+
+<div>
+<label for="checkoutShippingCompany">شركة التوصيل</label>
+<select id="checkoutShippingCompany" required>
+<option value="">اختر شركة التوصيل</option>
+</select>
+</div>
+
+<div class="full" id="deliveryPriceInfo">
+سعر التوصيل سيظهر بعد اختيار الولاية والشركة.
+</div>
         <div><label for="customerNote">ملاحظات (اختياري)</label><input id="customerNote" placeholder="أي معلومات إضافية"></div>
       </div>
       <div id="checkoutProductOptions" class="checkout-product-options"></div>
