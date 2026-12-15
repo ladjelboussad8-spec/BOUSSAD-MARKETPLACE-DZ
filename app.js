@@ -53,6 +53,7 @@ async function loadAlgerianCommunes(){
   select.disabled=true;
  }
 }
+let communesReady=loadAlgerianCommunes();
 function initLists(){
  $('categoryGrid').innerHTML=CATEGORIES.slice(0,8).map((c,i)=>`<button class="category-card" data-category="${esc(c)}"><span>${ICONS[i]}</span><b>${esc(c)}</b></button>`).join('');
  $('filterRow').innerHTML=['الكل',...CATEGORIES].map(c=>`<button class="filter-chip ${c==='الكل'?'active':''}" data-filter="${esc(c)}">${esc(c==='الكل'?'كل المنتجات':c)}</button>`).join('');
