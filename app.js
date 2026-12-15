@@ -900,27 +900,145 @@ details.innerHTML=`
  })
 }
 async function changeOrderStatus(order,newStatus,button){
- if(!isAdmin())return;button.disabled=true;
+ if(!isAdmin())return;
+ button.disabled=true;
+
  try{
   await runTransaction(db,async tx=>{
-   const orderRef=doc(db,'orders',order.id),fresh=await tx.get(orderRef);if(!fresh.exists())throw Error('الطلب غير موجود.');
-   const data=fresh.data(),oldStatus=data.status||'جديد';
+   const orderRef=doc(db,'orders',order.id);
+   const fresh=await tx.get(orderRef);
+
+   if(!fresh.exists())throw Error('الطلب غير موجود.');
+
+   const data=fresh.data();
+   const oldStatus=data.status||'جديد';
+
    if(oldStatus===newStatus)return;
-   if(['قيد التوصيل','تم التسليم'].includes(newStatus)&&!data.inventoryDeducted)throw Error('يجب تأكيد الطلب أولاً حتى يُخصم المخزون.');
+
+   if(['قيد التوصيل','تم التسليم'].includes(newStatus)&&!data.inventoryDeducted){
+    throw Error('يجب تأكيد الطلب أولاً حتى يُخصم المخزون.');
+   }
+
    if(newStatus==='مؤكد'&&!data.inventoryDeducted){
-    const lines=data.items||[{productId:data.productId,productName:data.productName,quantity:data.quantity||1,variantKey:''}];
-    const productRefs=[...new Set(lines.map(x=>x.productId))].map(id=>doc(db,'products',id));
-    const productSnaps=[];for(const ref of productRefs)productSnaps.push(await tx.get(ref));
-    const productMap=new Map(productSnaps.map((s,i)=>[productRefs[i].id,s]));
+
+    const lines=data.items||[{
+     productId:data.productId,
+     productName:data.productName,
+     quantity:data.quantity||1,
+     variantKey:''
+    }];
+
+    const productIds=[...new Set(lines.map(x=>x.productId))];
+    const refs=productIds.map(id=>doc(db,'products',id));
+    const snaps=[];
+
+    for(const ref of refs)snaps.push(await tx.get(ref));
+
+    const productMap=new Map(
+     snaps.map((s,i)=>[productIds[i],s])
+    );
+
     const updates=new Map();
-    for(const line of lines){const snap=productMap.get(line.productId);if(!snap?.exists())throw Error('المنتج '+(line.productName||'')+' لم يعد موجوداً.');const p=snap.data(),mode=p.optionMode||'none',key=line.variantKey||variantKey(line.color,line.size,line.custom),q=Number(line.quantity)||0;if(q>Math.min(Number(p.maxQty)||3,99))
- throw Error('الطلب تجاوز الحد الأقصى المسموح للمنتج: '+p.name); if(q<1)throw Error('كمية الطلب غير صحيحة.');if(mode==='none'){const available=Number(p.stock||0)-(updates.get(line.productId)?.stockDelta||0);if(available<q)throw Error('المخزون غير كافٍ للمنتج: '+p.name);const prev=updates.get(line.productId)||{};updates.set(line.productId,{...prev,stockDelta:(prev.stockDelta||0)+q})}else{const vs={...(p.variantStock||{})},available=Number(vs[key]||0)-(updates.get(line.productId)?.variantDeltas?.[key]||0);if(available<q)throw Error('المخزون غير كافٍ للاختيار '+[line.color,line.size,line.custom].filter(Boolean).join('/')+' من '+p.name);const prev=updates.get(line.productId)||{variantDeltas:{}};prev.variantDeltas=prev.variantDeltas||{};prev.variantDeltas[key]=(prev.variantDeltas[key]||0)+q;updates.set(line.productId,prev)}}
-    for(const [id,change] of updates){const snap=productMap.get(id),p=snap.data(),payload={};if(change.stockDelta)payload.stock=Math.max(0,Number(p.stock||0)-change.stockDelta);if(change.variantDeltas){const vs={...(p.variantStock||{})};for(const [key,q] of Object.entries(change.variantDeltas))vs[key]=Math.max(0,Number(vs[key]||0)-q);payload.variantStock=vs;payload.stock=Object.values(vs).reduce((a,b)=>a+Number(b||0),0)}tx.update(doc(db,'products',id),payload)}
-    tx.update(orderRef,{status:newStatus,inventoryDeducted:true,confirmedAt:serverTimestamp()});
-   }else{if(data.inventoryDeducted&&newStatus==='ملغى')throw Error('تم خصم المخزون لهذا الطلب. لا تلغه تلقائياً؛ يجب إعادة الكمية للمخزون أولاً.');tx.update(orderRef,{status:newStatus})}
+
+    for(const line of lines){
+     const snap=productMap.get(line.productId);
+
+     if(!snap?.exists()){
+      throw Error('المنتج '+(line.productName||'')+' لم يعد موجوداً.');
+     }
+
+     const p=snap.data();
+     const mode=p.optionMode||'none';
+     const q=Number(line.quantity)||0;
+
+     if(q<1)throw Error('كمية الطلب غير صحيحة.');
+
+     const prev=updates.get(line.productId)||{
+      stockDelta:0,
+      variantDeltas:{},
+      total:0
+     };
+
+     prev.total+=q;
+
+     if(prev.total>Math.min(Number(p.maxQty)||3,99)){
+      throw Error('الطلب تجاوز الحد الأقصى المسموح للمنتج: '+p.name);
+     }
+
+     if(mode==='none'){
+      prev.stockDelta+=q;
+     }else{
+      const key=line.variantKey||variantKey(
+       line.color,line.size,line.custom
+      );
+
+      prev.variantDeltas[key]=
+       (prev.variantDeltas[key]||0)+q;
+     }
+
+     updates.set(line.productId,prev);
+    }
+
+    for(const [id,change] of updates){
+     const snap=productMap.get(id);
+     const p=snap.data();
+     const payload={};
+
+     if(change.stockDelta){
+      const available=Number(p.stock||0);
+
+      if(available<change.stockDelta){
+       throw Error('المخزون غير كافٍ للمنتج: '+p.name);
+      }
+
+      payload.stock=available-change.stockDelta;
+     }
+
+     if(Object.keys(change.variantDeltas).length){
+      const vs={...(p.variantStock||{})};
+
+      for(const [key,q] of Object.entries(change.variantDeltas)){
+       const available=Number(vs[key]||0);
+
+       if(available<q){
+        throw Error('المخزون غير كافٍ للاختيار '+key+' من '+p.name);
+       }
+
+       vs[key]=available-q;
+      }
+
+      payload.variantStock=vs;
+      payload.stock=Object.values(vs).reduce(
+       (s,n)=>s+Number(n||0),0
+      );
+     }
+
+     tx.update(doc(db,'products',id),payload);
+    }
+
+    tx.update(orderRef,{
+     status:newStatus,
+     inventoryDeducted:true,
+     confirmedAt:serverTimestamp()
+    });
+
+   }else{
+    if(data.inventoryDeducted&&newStatus==='ملغى'){
+     throw Error('تم خصم المخزون لهذا الطلب. لا تلغه تلقائياً.');
+    }
+
+    tx.update(orderRef,{status:newStatus});
+   }
   });
-  await Promise.all([loadOrders(),loadProducts()]);alert('تم تحديث حالة الطلب بنجاح.');
- }catch(e){alert('لم يتم تأكيد الطلب: '+e.message)}finally{button.disabled=false}
+
+  await Promise.all([loadOrders(),loadProducts()]);
+  alert('تم تحديث حالة الطلب بنجاح.');
+
+ }catch(e){
+  alert('لم يتم تأكيد الطلب: '+e.message);
+ }finally{
+  button.disabled=false;
+ }
 }
 function renderStats(){const now=new Date(),rows=ordersCache.filter(o=>{const d=dateOf(o);return d.getTime()>0&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});const confirmed=rows.filter(o=>['مؤكد','قيد التوصيل','تم التسليم'].includes(o.status));const delivered=rows.filter(o=>o.status==='تم التسليم');$('monthOrders').textContent=rows.length;$('monthConfirmed').textContent=confirmed.length;$('monthRevenue').textContent=money(delivered.reduce((s,o)=>s+(Number(o.total)||0),0))}
 $('reloadOrdersBtn').onclick=loadOrders;
