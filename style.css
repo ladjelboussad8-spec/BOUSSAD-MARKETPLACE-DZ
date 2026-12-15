@@ -12,10 +12,12 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   height:10cm;
   max-width:100%;
   object-fit:contain;
-  background:#fff;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
   display:block;
   margin:10px auto;
-  border-radius:10px;
 }
 .card>button{
   width:100%;
