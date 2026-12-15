@@ -199,11 +199,36 @@ function renderCart(){
  document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const x=cart[+b.dataset.inc],p=productsCache.find(z=>z.id===x.id);if(x.quantity<getStock(p,x.color,x.size,x.custom))x.quantity++;else alert('لا توجد كمية إضافية لهذا الاختيار.');renderCart()});
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);renderCart()});
 }
+function getSelectedDelivery(){
+ const companyIndex=$('checkoutShippingCompany').value;
+ const wilaya=$('customerWilaya').value;
+ const type=$('deliveryType').value==='المنزل'?'home':'office';
+
+ if(companyIndex===''||!wilaya)return null;
+
+ const company=shippingCompanies[Number(companyIndex)];
+ if(!company)return null;
+
+ const rate=company.wilayaRates?.[wilaya];
+ if(!rate||rate[type]===undefined)return null;
+
+ return {
+  company:company.name,
+  cost:Number(rate[type])||0
+ };
+}
+
 function refreshCheckoutSummary(){
  const quantity=cart.reduce((s,x)=>s+x.quantity,0);
- const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const subtotal=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ const delivery=getSelectedDelivery();
+
+ $('deliveryPriceInfo').textContent=delivery
+  ?'سعر التوصيل: '+money(delivery.cost)
+  :'اختر الولاية وشركة التوصيل لمعرفة السعر.';
+
  $('checkoutSummary').textContent=
- `عدد القطع: ${quantity} — المجموع: ${money(total)}`;
+  `عدد القطع: ${quantity} — المنتجات: ${money(subtotal)} — التوصيل: ${delivery?money(delivery.cost):'غير محدد'} — الإجمالي: ${money(subtotal+(delivery?.cost||0))}`;
 }
 
 function renderCheckoutOptions(){
