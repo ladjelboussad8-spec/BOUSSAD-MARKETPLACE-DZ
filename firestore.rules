@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "vjLrNMGVH1NMXHFHezFh4GATkD23";
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow create: if
+        request.resource.data.keys().hasAll([
+          'customerName','phone','address','productId',
+          'productName','quantity','total','status'
+        ])
+        && request.resource.data.status == 'جديد'
+        && request.resource.data.customerName is string
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^0[567][0-9]{8}$')
+        && request.resource.data.quantity is int
+        && request.resource.data.quantity > 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
