@@ -564,7 +564,35 @@ function openCheckout(){
  renderCheckoutOptions();
  $('checkoutPanel').scrollIntoView({behavior:'smooth'});
 }
-$('customerWilaya').addEventListener('change',refreshCheckoutSummary);
+$('customerWilaya').addEventListener('change',async()=>{
+ const select=$('customerCommune');
+ const code=$('customerWilaya').value.match(/^\d+/)?.[0];
+
+ select.disabled=true;
+ select.innerHTML='<option value="">جاري تحميل البلديات...</option>';
+
+ if(!code){
+  select.innerHTML='<option value="">اختر الولاية أولاً</option>';
+  refreshCheckoutSummary();
+  return;
+ }
+
+ await communesReady;
+
+ const list=communesByWilaya[code]||[];
+
+ if(!list.length){
+  select.innerHTML='<option value="">تعذر تحميل البلديات</option>';
+  refreshCheckoutSummary();
+  return;
+ }
+
+ select.innerHTML='<option value="">اختر البلدية</option>'+
+  list.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+
+ select.disabled=false;
+ refreshCheckoutSummary();
+});
 $('deliveryType').addEventListener('change',refreshCheckoutSummary);
 $('checkoutShippingCompany').addEventListener('change',refreshCheckoutSummary);
 $('checkoutCartBtn').onclick=openCheckout;$('closeCheckoutBtn').onclick=()=>$('checkoutPanel').classList.add('hidden');
