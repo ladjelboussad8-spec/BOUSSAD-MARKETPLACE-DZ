@@ -531,6 +531,17 @@ async function loadShipping(){
       }
     });
     renderShipping();
+   const select=$('checkoutShippingCompany');
+select.innerHTML='<option value="">اختر شركة التوصيل</option>';
+
+shippingCompanies.forEach((c,i)=>{
+ const option=document.createElement('option');
+ option.value=String(i);
+ option.textContent=c.name;
+ select.append(option);
+});
+
+refreshCheckoutSummary();
   }catch(e){console.warn(e)}
 }
 
