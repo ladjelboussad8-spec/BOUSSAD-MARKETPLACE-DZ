@@ -860,7 +860,7 @@ const price3=$('pPrice3').value===''?price:Number($('pPrice3').value);
   editingProductId=null;
 
   [
-   'pName','pPrice','pStock','pMaxQty','pDesc',
+   'pName','pPrice','pPrice2','pPrice3','pStock','pMaxQty','pDesc',
    'pColors','pSizes','pCustomLabel','pCustomValues','pImages'
   ].forEach(id=>$(id).value='');
 
