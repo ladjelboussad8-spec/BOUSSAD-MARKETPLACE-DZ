@@ -363,7 +363,15 @@ $('checkoutForm').addEventListener('submit',async e=>{
 
  const items=cart.map(x=>({...x}));
  const quantity=items.reduce((s,x)=>s+x.quantity,0);
- const total=items.reduce((s,x)=>s+x.price*x.quantity,0);
+ const delivery=getSelectedDelivery();
+
+if(!delivery){
+ return alert('اختر شركة التوصيل وتأكد من توفر سعر التوصيل لهذه الولاية.');
+}
+
+const productSubtotal=items.reduce((s,x)=>s+x.price*x.quantity,0);
+const shippingCost=delivery.cost;
+const total=productSubtotal+shippingCost;
  const first=items[0];
 
  const btn=$('submitOrderBtn');
@@ -690,4 +698,4 @@ $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e
 onAuthStateChanged(auth,async u=>{currentUser=u;showAdmin();if(isAdmin()){await Promise.all([loadOrders(),loadShipping()]);renderProducts()}});
 $('searchBox').addEventListener('input',renderProducts);$('sortProducts').addEventListener('change',renderProducts);$('refreshBtn').onclick=loadProducts;$('searchToggle').onclick=()=>{$('searchToolbar').classList.toggle('hidden');$('searchBox').focus()};$('menuBtn').onclick=()=>$('categorySection').scrollIntoView({behavior:'smooth'});
 $('openCartBtn').onclick=$('navCartBtn').onclick=()=>{$('cartPanel').classList.toggle('hidden');renderCart();$('cartPanel').scrollIntoView({behavior:'smooth'})};$('closeCartBtn').onclick=()=>$('cartPanel').classList.add('hidden');
-initLists();updateVariantEditor();loadLogo();loadProducts();renderCart();
+initLists();updateVariantEditor();loadLogo();loadProducts();loadShipping();renderCart();
