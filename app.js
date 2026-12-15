@@ -791,7 +791,23 @@ $('addProductBtn').onclick=async()=>{
   btn.disabled=false;
  }
 };
+$('cancelEditBtn').onclick=()=>{
+ editingProductId=null;
 
+ [
+  'pName','pPrice','pStock','pDesc',
+  'pColors','pSizes','pCustomLabel',
+  'pCustomValues','pImages'
+ ].forEach(id=>$(id).value='');
+
+ $('pMaxQty').value='3';
+ $('pOptionMode').value='none';
+ $('addProductBtn').textContent='حفظ المنتج';
+ $('cancelEditBtn').classList.add('hidden');
+
+ updateVariantEditor();
+ notice('تم إلغاء التعديل.');
+};
 async function renderSponsoredAdmin(){const el=$('sponsoredList');el.replaceChildren();const list=productsCache;if(!list.length){el.textContent='لا توجد منتجات.';return}list.forEach(p=>{const row=document.createElement('div');row.className='order';const t=document.createElement('b');t.textContent=p.name;const b=document.createElement('button');b.className='secondary';b.textContent=p.sponsored?'إلغاء التمويل':'جعله ممولاً';b.onclick=async()=>{await updateDoc(doc(db,'products',p.id),{sponsored:!p.sponsored});await loadProducts();renderSponsoredAdmin()};row.append(t,b);el.append(row)})}
 async function loadLogo(){try{const s=await getDocs(collection(db,'settings'));s.forEach(d=>{if(d.id==='store'&&d.data().logoUrl)$('storeLogo').src=d.data().logoUrl})}catch(e){console.warn(e)}}
 $('saveLogoBtn').onclick=async()=>{if(!isAdmin())return;const f=$('logoFile').files[0];if(!f)return alert('اختر صورة الشعار.');try{const logoUrl=await imageToDataURL(f,100000);await setDoc(doc(db,'settings','store'),{logoUrl},{merge:true});$('storeLogo').src=logoUrl;alert('تم حفظ الشعار.')}catch(e){alert(e.message)}};
