@@ -35,7 +35,9 @@ async function loadAlgerianCommunes(){
    const wilaya=item.ancestors?.find(x=>x.level===1);
    if(!wilaya)return;
 
-   const code=wilaya.id.replace('DZ','').padStart(2,'0');
+   const code=String(
+ Number(wilaya.id.replace('DZ',''))
+).padStart(2,'0');
 
    if(!communesByWilaya[code])
     communesByWilaya[code]=[];
