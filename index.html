@@ -48,7 +48,12 @@
         <div><label for="customerName">الاسم واللقب *</label><input id="customerName" required autocomplete="name"></div>
         <div><label for="customerPhone">رقم الهاتف *</label><input id="customerPhone" required inputmode="tel" placeholder="05 أو 06 أو 07xxxxxxxx"></div>
         <div><label for="customerWilaya">الولاية *</label><select id="customerWilaya" required></select></div>
-        <div><label for="customerCommune">البلدية *</label><input id="customerCommune" required placeholder="اكتب اسم البلدية"></div>
+        <div>
+  <label for="customerCommune">البلدية *</label>
+  <select id="customerCommune" required disabled>
+    <option value="">اختر الولاية أولاً</option>
+  </select>
+        </div>
         <div class="full"><label for="customerAddress">العنوان بالتفصيل *</label><input id="customerAddress" required placeholder="الحي، الشارع، رقم المنزل"></div>
         <div>
 <label for="deliveryType">طريقة التوصيل</label>
