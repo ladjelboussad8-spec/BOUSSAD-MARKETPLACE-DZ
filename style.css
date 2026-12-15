@@ -145,3 +145,26 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   padding: 12px;
   margin: 12px 0;
 }
+
+#storeLogo{
+  width:75px;
+  height:75px;
+  flex:0 0 75px;
+}
+
+.site-header{
+  min-height:95px;
+}
+
+/* حجم الشعار في الهاتف */
+@media(max-width:560px){
+  #storeLogo{
+    width:58px;
+    height:58px;
+    flex:0 0 58px;
+  }
+
+  .site-header{
+    min-height:82px;
+  }
+}
