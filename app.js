@@ -132,7 +132,34 @@ function renderSponsored(){
 }
 async function loadProducts(){ $('products').innerHTML='<p class="muted">جار تحميل المنتجات...</p>';try{const snap=await getDocs(collection(db,'products'));productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));productsCache.sort((a,b)=>dateOf(b)-dateOf(a));renderProducts()}catch(e){$('products').textContent='تعذر تحميل المنتجات: '+e.message}}
 function dateOf(o){return o?.createdAt?.toDate?o.createdAt.toDate():o?.createdAt?new Date(o.createdAt):new Date(0)}
-function addLineToCart(line){const same=cart.find(x=>x.id===line.id&&x.variantKey===line.variantKey);const p=productsCache.find(z=>z.id===line.id);if(same){if(same.quantity+line.quantity>getStock(p,line.color,line.size,line.custom))return alert('الكمية تتجاوز المخزون.');same.quantity+=line.quantity}else cart.push(line);renderCart()}
+
+function addLineToCart(line){
+ const p=productsCache.find(z=>z.id===line.id);
+ if(!p)return alert('المنتج غير موجود.');
+
+ const stock=getStock(p,line.color,line.size,line.custom);
+ const maxQty=Math.min(Number(p.maxQty)||3,stock);
+
+ const same=cart.find(x=>
+  x.id===line.id&&x.variantKey===line.variantKey
+ );
+
+ const currentQty=same?same.quantity:0;
+ const requested=currentQty+line.quantity;
+
+ if(requested>maxQty){
+  return alert(`الحد الأقصى المسموح لهذا المنتج هو ${maxQty} قطع.`);
+ }
+
+ if(same){
+  same.quantity=requested;
+ }else{
+  cart.push(line);
+ }
+
+ renderCart();
+}
+
 function renderCart(){
  $('cartCount').textContent=cart.reduce((s,x)=>s+x.quantity,0);$('cartItems').replaceChildren();let total=0;
  if(!cart.length)$('cartItems').innerHTML='<p class="muted">السلة فارغة.</p>';
@@ -341,19 +368,94 @@ function updateVariantEditor(){
  $('variantStockEditor').innerHTML=pairs.length?'<h4>حدد كمية كل اختيار</h4><div class="stock-grid">'+pairs.map((p,i)=>`<label class="stock-cell">${esc(p.label)}<input type="number" min="0" value="0" data-stock-key="${encodeURIComponent(p.key)}"></label>`).join('')+'</div>':'<p class="muted">أدخل قيم الخيارات أعلاه لفهرسة المخزون لكل لون/قياس.</p>';
 }
 ['pOptionMode','pColors','pSizes','pCustomValues'].forEach(id=>$(id).addEventListener('input',updateVariantEditor));
+
 $('addProductBtn').onclick=async()=>{
  if(!isAdmin())return alert('هذه الخاصية للمدير فقط.');
- const name=$('pName').value.trim(),price=Number($('pPrice').value),mode=$('pOptionMode').value,category=$('pCategory').value;
- if(!name||$('pPrice').value===''||!Number.isFinite(price)||price<0)return alert('أدخل اسم المنتج وسعراً صحيحاً.');
- const colors=splitList($('pColors').value),sizes=splitList($('pSizes').value),customValues=splitList($('pCustomValues').value);
- if((['color','color_size'].includes(mode)&&!colors.length)||(['size','color_size'].includes(mode)&&!sizes.length)||(mode==='custom'&&!customValues.length))return alert('أدخل قيم الخيارات المطلوبة.');
+
+ const name=$('pName').value.trim();
+ const price=Number($('pPrice').value);
+ const mode=$('pOptionMode').value;
+ const category=$('pCategory').value;
+ const maxQty=Number($('pMaxQty').value);
+
+ if(!name||$('pPrice').value===''||!Number.isFinite(price)||price<0)
+  return alert('أدخل اسم المنتج وسعراً صحيحاً.');
+
+ if(!Number.isInteger(maxQty)||maxQty<1||maxQty>99)
+  return alert('أدخل حداً أقصى صحيحاً بين 1 و99.');
+
+ const colors=splitList($('pColors').value);
+ const sizes=splitList($('pSizes').value);
+ const customValues=splitList($('pCustomValues').value);
+
+ if((['color','color_size'].includes(mode)&&!colors.length)||
+    (['size','color_size'].includes(mode)&&!sizes.length)||
+    (mode==='custom'&&!customValues.length))
+  return alert('أدخل قيم الخيارات المطلوبة.');
+
  let variantStock={},stock=0;
- if(mode==='none'){stock=Number($('pStock').value);if(!Number.isInteger(stock)||stock<0)return alert('أدخل كمية صحيحة.')}
- else {document.querySelectorAll('[data-stock-key]').forEach(inp=>{const q=Number(inp.value);if(!Number.isInteger(q)||q<0)throw Error('كمية غير صحيحة');variantStock[decodeURIComponent(inp.dataset.stockKey)]=q;stock+=q})}
- const btn=$('addProductBtn');btn.disabled=true;
- try{const images=await saveImages(Array.from($('pImages').files||[]));await addDoc(collection(db,'products'),{name,price,stock,description:$('pDesc').value.trim(),category,optionMode:mode,colors,sizes,customLabel:$('pCustomLabel').value.trim(),customValues,variantStock,images,imageUrl:images[0]||'',sponsored:false,createdAt:serverTimestamp()});['pName','pPrice','pStock','pDesc','pColors','pSizes','pCustomLabel','pCustomValues','pImages'].forEach(id=>$(id).value='');$('pOptionMode').value='none';updateVariantEditor();notice('تم حفظ المنتج ومخزونه بنجاح.');await loadProducts()}
- catch(err){alert('تعذر حفظ المنتج: '+err.message)}finally{btn.disabled=false}
+
+ if(mode==='none'){
+  stock=Number($('pStock').value);
+  if(!Number.isInteger(stock)||stock<0)
+   return alert('أدخل كمية صحيحة.');
+ }else{
+  try{
+   document.querySelectorAll('[data-stock-key]').forEach(inp=>{
+    const q=Number(inp.value);
+    if(!Number.isInteger(q)||q<0)throw Error('كمية غير صحيحة');
+    variantStock[decodeURIComponent(inp.dataset.stockKey)]=q;
+    stock+=q;
+   });
+  }catch(err){
+   return alert(err.message);
+  }
+ }
+
+ const btn=$('addProductBtn');
+ btn.disabled=true;
+
+ try{
+  const images=await saveImages(Array.from($('pImages').files||[]));
+
+  await addDoc(collection(db,'products'),{
+   name,
+   price,
+   stock,
+   maxQty,
+   description:$('pDesc').value.trim(),
+   category,
+   optionMode:mode,
+   colors,
+   sizes,
+   customLabel:$('pCustomLabel').value.trim(),
+   customValues,
+   variantStock,
+   images,
+   imageUrl:images[0]||'',
+   sponsored:false,
+   createdAt:serverTimestamp()
+  });
+
+  [
+   'pName','pPrice','pStock','pMaxQty','pDesc',
+   'pColors','pSizes','pCustomLabel','pCustomValues','pImages'
+  ].forEach(id=>$(id).value='');
+
+  $('pMaxQty').value='3';
+  $('pOptionMode').value='none';
+
+  updateVariantEditor();
+  notice('تم حفظ المنتج ومخزونه وحده الأقصى بنجاح.');
+  await loadProducts();
+
+ }catch(err){
+  alert('تعذر حفظ المنتج: '+err.message);
+ }finally{
+  btn.disabled=false;
+ }
 };
+
 async function renderSponsoredAdmin(){const el=$('sponsoredList');el.replaceChildren();const list=productsCache;if(!list.length){el.textContent='لا توجد منتجات.';return}list.forEach(p=>{const row=document.createElement('div');row.className='order';const t=document.createElement('b');t.textContent=p.name;const b=document.createElement('button');b.className='secondary';b.textContent=p.sponsored?'إلغاء التمويل':'جعله ممولاً';b.onclick=async()=>{await updateDoc(doc(db,'products',p.id),{sponsored:!p.sponsored});await loadProducts();renderSponsoredAdmin()};row.append(t,b);el.append(row)})}
 async function loadLogo(){try{const s=await getDocs(collection(db,'settings'));s.forEach(d=>{if(d.id==='store'&&d.data().logoUrl)$('storeLogo').src=d.data().logoUrl})}catch(e){console.warn(e)}}
 $('saveLogoBtn').onclick=async()=>{if(!isAdmin())return;const f=$('logoFile').files[0];if(!f)return alert('اختر صورة الشعار.');try{const logoUrl=await imageToDataURL(f,100000);await setDoc(doc(db,'settings','store'),{logoUrl},{merge:true});$('storeLogo').src=logoUrl;alert('تم حفظ الشعار.')}catch(e){alert(e.message)}};
