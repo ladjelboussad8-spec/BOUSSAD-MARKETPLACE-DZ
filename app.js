@@ -882,7 +882,7 @@ $('cancelEditBtn').onclick=()=>{
  editingProductId=null;
 
  [
-  'pName','pPrice','pStock','pDesc',
+  'pName','pPrice','pPrice2','pPrice3','pStock','pDesc',
   'pColors','pSizes','pCustomLabel',
   'pCustomValues','pImages'
  ].forEach(id=>$(id).value='');
