@@ -27,14 +27,32 @@ function setCategory(c){activeCategory=c;$('productsHeading').textContent=c==='�
 function stockEntries(p){return p.variantStock&&typeof p.variantStock==='object'?p.variantStock:null}
 function variantKey(color='',size='',custom=''){return [color,size,custom].map(x=>String(x||'').trim()).join('|||')}
 function getStock(p,color='',size='',custom=''){const vs=stockEntries(p);return vs?Number(vs[variantKey(color,size,custom)]||0):Number(p.stock||0)}
+
 function productOptionControls(p){
- const mode=p.optionMode||'none',colors=p.colors||[],sizes=p.sizes||[],customs=p.customValues||[];
+ const mode=p.optionMode||'none';
+ const colors=p.colors||[];
+ const sizes=p.sizes||[];
+ const customs=p.customValues||[];
  let html='';
- if(mode==='color'||mode==='color_size')html+=`<label>اللون</label><select class="pick-color"><option value="">اختر اللون</option>${colors.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`;
- if(mode==='size'||mode==='color_size')html+=`<label>${mode==='size'?'الحجم/القياس':'القياس'}</label><select class="pick-size"><option value="">اختر ${mode==='size'?'الحجم':'القياس'}</option>${sizes.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`;
- if(mode==='custom')html+=`<label>${esc(p.customLabel||'الخيار')}</label><select class="pick-custom"><option value="">اختر</option>${customs.map(v=>`<option>${esc(v)}</option>`).join('')}</select>`;
+
+ function buttons(values,field){
+  return `<div class="variant-choice-buttons">${values.map(v=>
+   `<button type="button" class="variant-choice" data-field="${field}" data-value="${esc(v)}">${esc(v)}</button>`
+  ).join('')}</div>`;
+ }
+
+ if(mode==='color'||mode==='color_size')
+  html+=`<div class="variant-choice-group"><label>اختر اللون</label>${buttons(colors,'color')}</div>`;
+
+ if(mode==='size'||mode==='color_size')
+  html+=`<div class="variant-choice-group"><label>اختر القياس</label>${buttons(sizes,'size')}</div>`;
+
+ if(mode==='custom')
+  html+=`<div class="variant-choice-group"><label>${esc(p.customLabel||'الخيار')}</label>${buttons(customs,'custom')}</div>`;
+
  return html;
 }
+
 function renderProducts(){
  const el=$('products');
  el.replaceChildren();
