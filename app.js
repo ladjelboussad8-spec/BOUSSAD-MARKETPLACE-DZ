@@ -1273,8 +1273,38 @@ async function changeOrderStatus(order,newStatus,button){
   button.disabled=false;
  }
 }
-function renderStats(){const now=new Date(),rows=ordersCache.filter(o=>{const d=dateOf(o);return d.getTime()>0&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()});const confirmed=rows.filter(o=>['مؤكد','قيد التوصيل','تم التسليم'].includes(o.status));const delivered=rows.filter(o=>o.status==='تم التسليم');$('monthOrders').textContent=rows.length;$('monthConfirmed').textContent=confirmed.length;$('monthRevenue').textContent=money(delivered.reduce((s,o)=>s+(Number(o.total)||0),0))}
-$('reloadOrdersBtn').onclick=loadOrders;
+function renderStats(){
+ const now=new Date();
+
+ const rows=ordersCache.filter(o=>{
+  const d=dateOf(o);
+  return d.getTime()>0
+   &&d.getMonth()===now.getMonth()
+   &&d.getFullYear()===now.getFullYear();
+ });
+
+ const confirmed=rows.filter(o=>
+  ['مؤكد','قيد التوصيل','تم التسليم'].includes(o.status)
+ );
+
+ const delivered=rows.filter(o=>
+  o.status==='تم التسليم'
+ );
+
+ $('monthOrders').textContent=rows.length;
+ $('monthConfirmed').textContent=confirmed.length;
+
+ $('monthRevenue').textContent=money(
+  delivered.reduce((sum,o)=>{
+   const productsValue=Number(
+    o.productSubtotal??(
+     Number(o.total||0)-Number(o.shippingCost||0)
+    )
+   );
+   return sum+productsValue;
+  },0)
+ );
+}$('reloadOrdersBtn').onclick=loadOrders;
 document.querySelectorAll('[data-admin-tab]').forEach(b=>b.onclick=async()=>{document.querySelectorAll('.admin-tab').forEach(t=>t.classList.add('hidden'));$(b.dataset.adminTab).classList.remove('hidden');if(b.dataset.adminTab==='ordersTab')await loadOrders();if(b.dataset.adminTab==='statsTab')renderStats();if(b.dataset.adminTab==='sponsoredTab')renderSponsoredAdmin();if(b.dataset.adminTab==='shippingTab')loadShipping()});
 $('loginBtn').onclick=async()=>{try{await signInWithPopup(auth,provider)}catch(e){alert('تعذر تسجيل الدخول: '+e.message)}};$('logoutBtn').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{currentUser=u;showAdmin();if(isAdmin()){await Promise.all([loadOrders(),loadShipping()]);renderProducts()}});
