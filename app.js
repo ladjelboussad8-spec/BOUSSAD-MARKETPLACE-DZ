@@ -231,13 +231,103 @@ function addLineToCart(line){
  renderCart();
 }
 function renderCart(){
- $('cartCount').textContent=cart.reduce((s,x)=>s+x.quantity,0);$('cartItems').replaceChildren();let total=0;
- if(!cart.length)$('cartItems').innerHTML='<p class="muted">السلة فارغة.</p>';
- cart.forEach((x,i)=>{total+=x.price*x.quantity;const row=document.createElement('div');row.className='cart-row';const details=[x.color,x.size,x.custom].filter(Boolean).join(' / ');row.innerHTML=`<div><b>${esc(x.name)}</b><small>${esc(details||'بدون خيارات')} — ${money(x.price)} للقطعة</small></div><div class="qty-controls"><button data-dec="${i}">−</button><b>${x.quantity}</b><button data-inc="${i}">+</button><button class="danger" data-del="${i}">حذف</button></div>`;$('cartItems').append(row)});
+ const el=$('cartItems');
+ el.replaceChildren();
+
+ $('cartCount').textContent=cart.reduce((s,x)=>s+x.quantity,0);
+
+ let total=0;
+
+ if(!cart.length){
+  el.innerHTML='<p class="muted">السلة فارغة.</p>';
+ }
+
+ cart.forEach((line,i)=>{
+  const p=productsCache.find(x=>x.id===line.id);
+
+  if(!Array.isArray(line.units)){
+   line.units=Array.from({length:line.quantity},()=>({
+    color:line.color||'',
+    size:line.size||'',
+    custom:line.custom||''
+   }));
+  }
+
+  line.quantity=line.units.length;
+  total+=line.price*line.quantity;
+
+  const row=document.createElement('div');
+  row.className='cart-row';
+
+  const details=line.units.map((u,n)=>{
+   const choice=[u.color,u.size,u.custom].filter(Boolean).join(' / ');
+   return `القطعة ${n+1}: ${choice||'لم يتم اختيار الخيارات'}`;
+  }).join('\n');
+
+  const info=document.createElement('div');
+  const name=document.createElement('b');
+  name.textContent=line.name;
+
+  const choices=document.createElement('small');
+  choices.style.whiteSpace='pre-line';
+  choices.textContent=details+'\n'+money(line.price)+' للقطعة';
+
+  info.append(name,choices);
+
+  const controls=document.createElement('div');
+  controls.className='qty-controls';
+
+  const minus=document.createElement('button');
+  minus.textContent='−';
+
+  const count=document.createElement('b');
+  count.textContent=line.quantity;
+
+  const plus=document.createElement('button');
+  plus.textContent='+';
+
+  const del=document.createElement('button');
+  del.className='danger';
+  del.textContent='حذف';
+
+  minus.onclick=()=>{
+   if(line.quantity<=1){
+    cart.splice(i,1);
+   }else{
+    line.units.pop();
+    line.quantity=line.units.length;
+   }
+   renderCart();
+  };
+
+  plus.onclick=()=>{
+   if(!p)return;
+
+   const limit=Math.min(Number(p.maxQty)||3,99);
+
+   if(line.quantity>=limit){
+    alert('بلغت الحد الأقصى المسموح لهذا المنتج.');
+    return;
+   }
+
+   line.units.push({color:'',size:'',custom:''});
+   line.quantity=line.units.length;
+   renderCart();
+  };
+
+  del.onclick=()=>{
+   cart.splice(i,1);
+   renderCart();
+  };
+
+  controls.append(minus,count,plus,del);
+  row.append(info,controls);
+  el.append(row);
+ });
+
  $('cartTotal').textContent='المجموع: '+money(total);
- document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dec;cart[i].quantity--;if(cart[i].quantity<1)cart.splice(i,1);renderCart()});
- document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{const x=cart[+b.dataset.inc],p=productsCache.find(z=>z.id===x.id);if(x.quantity<getStock(p,x.color,x.size,x.custom))x.quantity++;else alert('لا توجد كمية إضافية لهذا الاختيار.');renderCart()});
- document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.del,1);renderCart()});
+
+ refreshCheckoutSummary();
 }
 function getSelectedDelivery(){
  const companyIndex=$('checkoutShippingCompany').value;
