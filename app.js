@@ -332,7 +332,8 @@ function renderCart(){
   }
 
   line.quantity=line.units.length;
-  total+=line.price*line.quantity;
+  const currentUnitPrice=priceForQuantity(p,line.quantity);
+total+=currentUnitPrice*line.quantity;
 
   const row=document.createElement('div');
   row.className='cart-row';
