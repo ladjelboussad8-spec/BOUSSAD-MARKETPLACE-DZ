@@ -10,4 +10,4 @@ export const firebaseConfig = {
 
 // بعد أول تسجيل دخول بحساب Google، انسخ UID من Firebase Authentication > Users
 // ثم استبدل النص أدناه بالـ UID الحقيقي. لا تضع بريدك هنا.
-export const ADMIN_UID = "PUT_ADMIN_UID_HERE";
+export const ADMIN_UID = "vjLrNMGVH1NMXHFHezFh4GATkD23";
