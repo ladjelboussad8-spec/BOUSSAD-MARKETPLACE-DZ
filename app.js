@@ -778,9 +778,9 @@ const price3=$('pPrice3').value===''?price:Number($('pPrice3').value);
  const category=$('pCategory').value;
  const maxQty=Number($('pMaxQty').value);
 
- if(!name||$('pPrice').value===''||!Number.isFinite(price)||price<0)
-  return alert('أدخل اسم المنتج وسعراً صحيحاً.');
-
+ if(!Number.isFinite(price2)||price2<0||
+   !Number.isFinite(price3)||price3<0)
+ return alert('أدخل أسعار الكمية بشكل صحيح.');
  if(!Number.isInteger(maxQty)||maxQty<1||maxQty>99)
   return alert('أدخل حداً أقصى صحيحاً بين 1 و99.');
 
