@@ -192,29 +192,44 @@ function addLineToCart(line){
  const p=productsCache.find(z=>z.id===line.id);
  if(!p)return alert('المنتج غير موجود.');
 
- const stock=getStock(p,line.color,line.size,line.custom);
- const maxQty=Math.min(Number(p.maxQty)||3,stock);
+ const units=Array.isArray(line.units)&&line.units.length
+  ?line.units.map(u=>({...u}))
+  :[{color:line.color||'',size:line.size||'',custom:line.custom||''}];
 
- const same=cart.find(x=>
-  x.id===line.id&&x.variantKey===line.variantKey
- );
+ const quantity=units.length;
+ const maxQty=Math.min(Number(p.maxQty)||3,99);
 
- const currentQty=same?same.quantity:0;
- const requested=currentQty+line.quantity;
-
- if(requested>maxQty){
-  return alert(`الحد الأقصى المسموح لهذا المنتج هو ${maxQty} قطع.`);
+ if(quantity>maxQty){
+  return alert(`الحد الأقصى لهذا المنتج هو ${maxQty} قطع.`);
  }
 
- if(same){
-  same.quantity=requested;
- }else{
-  cart.push(line);
+ const mode=p.optionMode||'none';
+
+ for(const unit of units){
+  if(mode==='color'&&!unit.color)
+   return alert('اختر لون كل قطعة أولاً.');
+
+  if(mode==='size'&&!unit.size)
+   return alert('اختر قياس كل قطعة أولاً.');
+
+  if(mode==='color_size'&&(!unit.color||!unit.size))
+   return alert('اختر اللون والقياس لكل قطعة.');
+
+  if(mode==='custom'&&!unit.custom)
+   return alert('اختر الخيار لكل قطعة.');
+
+  if(getStock(p,unit.color,unit.size,unit.custom)<1)
+   return alert('أحد اختيارات القطع غير متوفر في المخزون.');
  }
+
+ cart.push({
+  ...line,
+  quantity,
+  units
+ });
 
  renderCart();
 }
-
 function renderCart(){
  $('cartCount').textContent=cart.reduce((s,x)=>s+x.quantity,0);$('cartItems').replaceChildren();let total=0;
  if(!cart.length)$('cartItems').innerHTML='<p class="muted">السلة فارغة.</p>';
