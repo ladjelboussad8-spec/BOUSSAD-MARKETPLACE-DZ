@@ -1120,10 +1120,15 @@ function renderOrders(){
   });
 
   const save=document.createElement('button');
-  save.textContent='حفظ الحالة';
-  save.onclick=()=>changeOrderStatus(o,status.value,save);
+save.textContent='حفظ الحالة';
+save.onclick=()=>changeOrderStatus(o,status.value,save);
 
-  row.append(details,info,status,save);
+const del=document.createElement('button');
+del.className='danger';
+del.textContent='حذف الطلبية';
+del.onclick=()=>deleteOrderSafely(o);
+
+row.append(details,info,status,save,del);
   $('ordersList').append(row);
  });
 }
