@@ -1074,6 +1074,16 @@ function renderOrders(){
 
   details.append(heading);
 
+const orderDate=document.createElement('p');
+const dateValue=dateOf(o);
+
+orderDate.textContent=dateValue.getTime()>0
+ ?'تاريخ الطلب: '+dateValue.toLocaleDateString('ar-DZ')+
+  ' — الساعة: '+dateValue.toLocaleTimeString('ar-DZ')
+ :'تاريخ الطلب غير متوفر';
+
+details.append(orderDate);
+
   const productList=document.createElement('div');
   productList.className='order-products';
 
