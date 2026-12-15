@@ -120,9 +120,128 @@ $('addProductBtn').onclick=async()=>{
 async function renderSponsoredAdmin(){const el=$('sponsoredList');el.replaceChildren();const list=productsCache;if(!list.length){el.textContent='لا توجد منتجات.';return}list.forEach(p=>{const row=document.createElement('div');row.className='order';const t=document.createElement('b');t.textContent=p.name;const b=document.createElement('button');b.className='secondary';b.textContent=p.sponsored?'إلغاء التمويل':'جعله ممولاً';b.onclick=async()=>{await updateDoc(doc(db,'products',p.id),{sponsored:!p.sponsored});await loadProducts();renderSponsoredAdmin()};row.append(t,b);el.append(row)})}
 async function loadLogo(){try{const s=await getDocs(collection(db,'settings'));s.forEach(d=>{if(d.id==='store'&&d.data().logoUrl)$('storeLogo').src=d.data().logoUrl})}catch(e){console.warn(e)}}
 $('saveLogoBtn').onclick=async()=>{if(!isAdmin())return;const f=$('logoFile').files[0];if(!f)return alert('اختر صورة الشعار.');try{const logoUrl=await imageToDataURL(f,100000);await setDoc(doc(db,'settings','store'),{logoUrl},{merge:true});$('storeLogo').src=logoUrl;alert('تم حفظ الشعار.')}catch(e){alert(e.message)}};
-async function loadShipping(){try{const s=await getDocs(collection(db,'settings'));s.forEach(d=>{if(d.id==='shipping')shippingCompanies=d.data().companies||[]});renderShipping()}catch(e){console.warn(e)}}
-function renderShipping(){$('shippingCompanies').replaceChildren();if(!shippingCompanies.length){$('shippingCompanies').textContent='لم تتم إضافة شركات توصيل.';return}shippingCompanies.forEach((c,i)=>{const row=document.createElement('div');row.className='order';row.innerHTML=`<b>${esc(c.name)}</b><p>المنزل: ${money(c.home)} — المكتب: ${money(c.office)}</p>`;const del=document.createElement('button');del.className='danger';del.textContent='حذف الشركة';del.onclick=async()=>{shippingCompanies.splice(i,1);await setDoc(doc(db,'settings','shipping'),{companies:shippingCompanies},{merge:true});renderShipping()};row.append(del);$('shippingCompanies').append(row)})}
-$('addShipCompanyBtn').onclick=async()=>{const name=$('shipCompany').value.trim(),home=Number($('shipHome').value),office=Number($('shipOffice').value);if(!name||$('shipHome').value===''||$('shipOffice').value===''||home<0||office<0)return alert('أدخل اسم الشركة والأسعار.');shippingCompanies.push({name,home,office});try{await setDoc(doc(db,'settings','shipping'),{companies:shippingCompanies},{merge:true});$('shipCompany').value=$('shipHome').value=$('shipOffice').value='';renderShipping()}catch(e){alert('تعذر الحفظ: '+e.message)}};
+async function loadShipping(){
+  try{
+    const s=await getDocs(collection(db,'settings'));
+    s.forEach(d=>{
+      if(d.id==='shipping'){
+        shippingCompanies=(d.data().companies||[]).map(c=>({
+          ...c,
+          wilayaRates:c.wilayaRates||Object.fromEntries(
+            WILAYAS.map(w=>[w,{
+              home:Number(c.home)||0,
+              office:Number(c.office)||0
+            }])
+          )
+        }));
+      }
+    });
+    renderShipping();
+  }catch(e){console.warn(e)}
+}
+
+function renderShipping(){
+  const el=$('shippingCompanies');
+  el.replaceChildren();
+
+  if(!shippingCompanies.length){
+    el.textContent='لم تتم إضافة شركات توصيل.';
+    return;
+  }
+
+  shippingCompanies.forEach((c,i)=>{
+    const card=document.createElement('div');
+    card.className='shipping-company-card';
+
+    const head=document.createElement('div');
+    head.className='shipping-company-head';
+
+    const name=document.createElement('b');
+    name.textContent=c.name;
+
+    const del=document.createElement('button');
+    del.className='danger';
+    del.textContent='حذف الشركة';
+    del.onclick=async()=>{
+      if(!confirm('هل تريد حذف شركة التوصيل؟'))return;
+      shippingCompanies.splice(i,1);
+      await setDoc(doc(db,'settings','shipping'),{companies:shippingCompanies},{merge:true});
+      renderShipping();
+    };
+
+    head.append(name,del);
+    card.append(head);
+
+    const wrap=document.createElement('div');
+    wrap.className='shipping-table-wrap';
+
+    const table=document.createElement('table');
+    table.className='shipping-table';
+    table.innerHTML='<thead><tr><th>الولاية</th><th>سعر المنزل (دج)</th><th>سعر المكتب (دج)</th></tr></thead>';
+
+    const body=document.createElement('tbody');
+
+    WILAYAS.forEach(w=>{
+      const rate=c.wilayaRates?.[w]||{home:0,office:0};
+      const tr=document.createElement('tr');
+      tr.innerHTML=`
+        <td>${esc(w)}</td>
+        <td><input type="number" min="0" data-w="${esc(w)}" data-t="home" value="${Number(rate.home)||0}"></td>
+        <td><input type="number" min="0" data-w="${esc(w)}" data-t="office" value="${Number(rate.office)||0}"></td>
+      `;
+      body.append(tr);
+    });
+
+    table.append(body);
+    wrap.append(table);
+
+    const save=document.createElement('button');
+    save.textContent='حفظ أسعار هذه الشركة';
+    save.onclick=async()=>{
+      const rates={};
+      WILAYAS.forEach(w=>{
+        const home=card.querySelector(`input[data-w="${w}"][data-t="home"]`);
+        const office=card.querySelector(`input[data-w="${w}"][data-t="office"]`);
+        rates[w]={
+          home:Math.max(0,Number(home.value)||0),
+          office:Math.max(0,Number(office.value)||0)
+        };
+      });
+
+      c.wilayaRates=rates;
+      try{
+        await setDoc(doc(db,'settings','shipping'),{companies:shippingCompanies},{merge:true});
+        alert('تم حفظ أسعار التوصيل لكل الولايات.');
+      }catch(e){
+        alert('تعذر الحفظ: '+e.message);
+      }
+    };
+
+    card.append(wrap,save);
+    el.append(card);
+  });
+}
+
+$('addShipCompanyBtn').onclick=async()=>{
+  const name=$('shipCompany').value.trim();
+  if(!name)return alert('أدخل اسم شركة التوصيل.');
+
+  const wilayaRates=Object.fromEntries(
+    WILAYAS.map(w=>[w,{home:0,office:0}])
+  );
+
+  shippingCompanies.push({name,wilayaRates});
+
+  try{
+    await setDoc(doc(db,'settings','shipping'),{companies:shippingCompanies},{merge:true});
+    $('shipCompany').value='';
+    renderShipping();
+    alert('تمت إضافة الشركة. أدخل أسعار الولايات ثم احفظها.');
+  }catch(e){
+    shippingCompanies.pop();
+    alert('تعذر الحفظ: '+e.message);
+  }
+};
 async function loadOrders(){if(!isAdmin())return;try{const snap=await getDocs(collection(db,'orders'));ordersCache=snap.docs.map(d=>({id:d.id,...d.data()}));ordersCache.sort((a,b)=>dateOf(b)-dateOf(a));renderOrders();renderStats()}catch(e){$('ordersList').textContent='تعذر تحميل الطلبات: '+e.message}}
 function renderOrders(){
  $('ordersList').replaceChildren();if(!ordersCache.length){$('ordersList').textContent='لا توجد طلبات حالياً.';return}
