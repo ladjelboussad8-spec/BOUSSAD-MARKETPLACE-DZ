@@ -780,7 +780,7 @@ $('addProductBtn').onclick=async()=>{
   $('pMaxQty').value='3';
   $('pOptionMode').value='none';
   $('addProductBtn').textContent='حفظ المنتج';
-
+  $('cancelEditBtn').classList.add('hidden');
   updateVariantEditor();
 
   notice('تم حفظ المنتج أو تعديل بياناته بنجاح.');
