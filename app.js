@@ -15,6 +15,44 @@ const isAdmin=()=>!!currentUser&&currentUser.uid===ADMIN_UID;
 const splitList=s=>String(s||'').split(/[،,]/).map(x=>x.trim()).filter(Boolean);
 function showAdmin(){$('adminPanel').classList.toggle('hidden',!isAdmin());$('loginBtn').classList.toggle('hidden',!!currentUser);$('logoutBtn').classList.toggle('hidden',!currentUser)}
 function notice(s){$('adminMessage').textContent=s;$('adminMessage').classList.remove('hidden')}
+let communesByWilaya={};
+
+async function loadAlgerianCommunes(){
+ const select=$('customerCommune');
+
+ try{
+  const response=await fetch(
+   'https://raw.githubusercontent.com/open-admin-data/algeria-administrative-divisions/master/data/all-commune.json'
+  );
+
+  if(!response.ok)throw Error('تعذر تحميل البلديات');
+
+  const data=await response.json();
+
+  data.forEach(item=>{
+   if(item.level!==3)return;
+
+   const wilaya=item.ancestors?.find(x=>x.level===1);
+   if(!wilaya)return;
+
+   const code=wilaya.id.replace('DZ','').padStart(2,'0');
+
+   if(!communesByWilaya[code])
+    communesByWilaya[code]=[];
+
+   communesByWilaya[code].push(item.name.local);
+  });
+
+  Object.values(communesByWilaya).forEach(list=>{
+   list.sort((a,b)=>a.localeCompare(b,'ar'));
+  });
+
+ }catch(error){
+  console.error(error);
+  select.innerHTML='<option value="">تعذر تحميل البلديات</option>';
+  select.disabled=true;
+ }
+}
 function initLists(){
  $('categoryGrid').innerHTML=CATEGORIES.slice(0,8).map((c,i)=>`<button class="category-card" data-category="${esc(c)}"><span>${ICONS[i]}</span><b>${esc(c)}</b></button>`).join('');
  $('filterRow').innerHTML=['الكل',...CATEGORIES].map(c=>`<button class="filter-chip ${c==='الكل'?'active':''}" data-filter="${esc(c)}">${esc(c==='الكل'?'كل المنتجات':c)}</button>`).join('');
