@@ -322,6 +322,9 @@ function openCheckout(){
  renderCheckoutOptions();
  $('checkoutPanel').scrollIntoView({behavior:'smooth'});
 }
+$('customerWilaya').addEventListener('change',refreshCheckoutSummary);
+$('deliveryType').addEventListener('change',refreshCheckoutSummary);
+$('checkoutShippingCompany').addEventListener('change',refreshCheckoutSummary);
 $('checkoutCartBtn').onclick=openCheckout;$('closeCheckoutBtn').onclick=()=>$('checkoutPanel').classList.add('hidden');
 
 $('checkoutForm').addEventListener('submit',async e=>{
