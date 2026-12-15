@@ -358,8 +358,8 @@ total+=currentUnitPrice*line.quantity;
 
   const choices=document.createElement('small');
   choices.style.whiteSpace='pre-line';
-  choices.textContent=details+'\n'+money(currentUnitPrice)+' للقطعة';
-
+  choices.textContent=details+
+ (line.quantity>1?'\n'+money(currentUnitPrice)+' للقطعة':'');
   info.append(name,choices);
 
   const controls=document.createElement('div');
