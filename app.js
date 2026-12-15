@@ -731,26 +731,46 @@ $('addProductBtn').onclick=async()=>{
  btn.disabled=true;
 
  try{
-  const images=await saveImages(Array.from($('pImages').files||[]));
+  const old=editingProductId
+    ?productsCache.find(p=>p.id===editingProductId)
+    :null;
 
-  await addDoc(collection(db,'products'),{
-   name,
-   price,
-   stock,
-   maxQty,
-   description:$('pDesc').value.trim(),
-   category,
-   optionMode:mode,
-   colors,
-   sizes,
-   customLabel:$('pCustomLabel').value.trim(),
-   customValues,
-   variantStock,
-   images,
-   imageUrl:images[0]||'',
-   sponsored:false,
-   createdAt:serverTimestamp()
-  });
+  if(editingProductId&&!old)
+    throw Error('تعذر العثور على المنتج المراد تعديله.');
+
+  const files=Array.from($('pImages').files||[]);
+  const images=files.length
+    ?await saveImages(files)
+    :(old?.images|| (old?.imageUrl?[old.imageUrl]:[]));
+
+  const payload={
+    name,
+    price,
+    stock,
+    maxQty,
+    description:$('pDesc').value.trim(),
+    category,
+    optionMode:mode,
+    colors,
+    sizes,
+    customLabel:$('pCustomLabel').value.trim(),
+    customValues,
+    variantStock,
+    images,
+    imageUrl:images[0]||'',
+    sponsored:old?.sponsored||false
+  };
+
+  if(editingProductId){
+    await updateDoc(doc(db,'products',editingProductId),payload);
+  }else{
+    await addDoc(collection(db,'products'),{
+      ...payload,
+      createdAt:serverTimestamp()
+    });
+  }
+
+  editingProductId=null;
 
   [
    'pName','pPrice','pStock','pMaxQty','pDesc',
@@ -759,12 +779,12 @@ $('addProductBtn').onclick=async()=>{
 
   $('pMaxQty').value='3';
   $('pOptionMode').value='none';
+  $('addProductBtn').textContent='حفظ المنتج';
 
   updateVariantEditor();
-  notice('تم حفظ المنتج ومخزونه وحده الأقصى بنجاح.');
-  await loadProducts();
 
- }catch(err){
+  notice('تم حفظ المنتج أو تعديل بياناته بنجاح.');
+  await loadProducts();catch(err){
   alert('تعذر حفظ المنتج: '+err.message);
  }finally{
   btn.disabled=false;
