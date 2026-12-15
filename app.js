@@ -671,7 +671,7 @@ $('checkoutForm').addEventListener('submit',async e=>{
    items.push({
     productId:line.id,
     productName:line.name,
-    unitPrice:line.price,
+    unitPrice:priceForQuantity(p,line.units.length),
     quantity:1,
     color:unit.color||'',
     size:unit.size||'',
