@@ -387,6 +387,9 @@ const total=productSubtotal+shippingCost;
    fullAddress:`${commune}، ${wilaya}، ${address}`,
    note:$('customerNote').value.trim(),
    deliveryType:$('deliveryType').value,
+deliveryCompany:delivery.company,
+shippingCost:shippingCost,
+productSubtotal:productSubtotal,
    items:items.map(x=>({
     productId:x.id,
     productName:x.name,
