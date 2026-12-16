@@ -176,12 +176,12 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   padding:10px 0 !important;
   border-radius:0 !important;
   text-align:center;
-}
-.sponsored-card .product-img{
-  width:80%;
-  height:900px;
+}.sponsored-card .product-img{
+  width:50%;
+  height:750px;
   max-width:100%;
   object-fit:contain;
+  transform:scale(1.25);
   background:transparent;
   border:0;
   box-shadow:none;
