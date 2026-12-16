@@ -194,7 +194,12 @@ const makeLine=()=>({
    openCheckout();
  };
 
+ if(isSponsored){
+ order.textContent='أطلب الآن';
+ card.append(h,price,img,order);
+}else{
  card.append(img,h,cat,desc,price,add,order);
+ }
 
  if(isAdmin()){
    const admin=document.createElement('div');
