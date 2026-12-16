@@ -388,3 +388,16 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   margin:0 auto;
   touch-action:pan-y;
 }
+.sponsored-gallery{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.sponsored-gallery .product-img{
+  width:100% !important;
+  max-width:1100px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
