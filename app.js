@@ -139,10 +139,45 @@ function cardFor(p,isSponsored=false){
    ?p.images
    :(p.imageUrl?[p.imageUrl]:[]);
 
- const img=document.createElement('img');
- img.className='product-img';
- img.src=imgs[0]||placeholder;
- img.alt=p.name||'منتج';
+ const imageArea=document.createElement('div');
+imageArea.className='sponsored-gallery';
+
+const img=document.createElement('img');
+img.className='product-img';
+img.src=imgs[0]||placeholder;
+img.alt=p.name||'منتج';
+
+let imageIndex=0;
+
+const prev=document.createElement('button');
+prev.type='button';
+prev.textContent='❮';
+prev.className='gallery-prev';
+
+const next=document.createElement('button');
+next.type='button';
+next.textContent='❯';
+next.className='gallery-next';
+
+function showGalleryImage(){
+ img.src=imgs[imageIndex]||placeholder;
+}
+
+prev.onclick=()=>{
+ imageIndex=(imageIndex-1+imgs.length)%imgs.length;
+ showGalleryImage();
+};
+
+next.onclick=()=>{
+ imageIndex=(imageIndex+1)%imgs.length;
+ showGalleryImage();
+};
+
+imageArea.append(img);
+
+if(isSponsored && imgs.length>1){
+ imageArea.append(prev,next);
+}
 
  const h=document.createElement('h3');
  h.textContent=p.name||'منتج';
