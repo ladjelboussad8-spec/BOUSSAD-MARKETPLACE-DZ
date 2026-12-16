@@ -174,3 +174,32 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
     min-height:82px;
   }
 }
+.product-display-card{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:5px !important;
+  min-width:0;
+}
+
+.product-display-card .product-img{
+  width:10cm;
+  height:10cm;
+  max-width:100%;
+  object-fit:contain;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  border-radius:0;
+}
+
+.product-display-card h3,
+.product-display-card .price{
+  text-align:center;
+}
+
+.product-display-card>button{
+  width:100%;
+  margin-top:8px;
+}
