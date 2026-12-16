@@ -330,19 +330,6 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
 .product-gallery .gallery-next{
   right:5px;
 }
-.product-gallery .product-img,
-.sponsored-gallery .product-img{
-  width:100% !important;
-  max-width:100% !important;
-  height:auto !important;
-  aspect-ratio:1 / 1;
-  object-fit:cover;
-  border:5px solid #000;
-  border-radius:25px;
-  display:block;
-  margin:0 auto;
-  touch-action:pan-y;
-}
 
 .sponsored-gallery .product-img{
   width:85vw !important;
