@@ -168,3 +168,39 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
     min-height:82px;
   }
 }
+/* تصميم المنتجات الممولة فقط */
+.sponsored-card{
+  width:100%;
+  max-width:100%;
+  padding:15px;
+  text-align:center;
+}
+
+.sponsored-card .product-img{
+  width:10cm;
+  height:10cm;
+  max-width:100%;
+  object-fit:contain;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  display:block;
+  margin:10px auto;
+}
+
+.sponsored-card .product-category,
+.sponsored-card .muted,
+.sponsored-card .secondary{
+  display:none;
+}
+
+.sponsored-card .price{
+  font-weight:bold;
+  font-size:20px;
+}
+
+.sponsored-card > button:not(.danger){
+  display:block;
+  width:100%;
+  margin-top:10px;
+}
