@@ -401,3 +401,19 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   margin-left:auto !important;
   margin-right:auto !important;
 }
+/* اسم وسعر المنتجات الممولة */
+.sponsored-card h3{
+  font-size:26px !important;
+  font-weight:900 !important;
+  color:#000 !important;
+  text-align:center;
+  margin:12px 0 !important;
+}
+
+.sponsored-card .price{
+  font-size:28px !important;
+  font-weight:900 !important;
+  color:#07543f !important;
+  text-align:center;
+  margin:10px 0 !important;
+}
