@@ -181,13 +181,12 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   width:100%;
   height:250px;
   max-width:100%;
-  object-fit:contain;
+  object-fit:cover;
   background:transparent !important;
   border:0 !important;
   box-shadow:none !important;
   display:block;
   margin:10px auto;
-  text-align:center;
 }
 
 .sponsored-card .product-category,
