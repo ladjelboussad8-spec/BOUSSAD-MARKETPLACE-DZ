@@ -242,3 +242,21 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   border-radius:0 !important;
   padding:0 !important;
 }
+/* تكبير صورة المنتج الممول فعلياً */
+#sponsoredProducts{
+  grid-template-columns:1fr !important;
+}
+
+.sponsored-card{
+  width:100% !important;
+  max-width:100% !important;
+}
+
+.sponsored-card .product-img{
+  width:85vw !important;
+  max-width:1100px !important;
+  height:auto !important;
+  max-height:none !important;
+  object-fit:contain !important;
+  margin:5px auto !important;
+}
