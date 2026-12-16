@@ -231,7 +231,7 @@ const makeLine=()=>({
 
  if(isSponsored){
  order.textContent='أطلب الآن';
- card.append(h,price,img,order);
+ card.append(h,price,imageArea,order);
 }else{
  card.append(img,h,cat,desc,price,add,order);
  }
