@@ -139,7 +139,8 @@ function cardFor(p,isSponsored=false){
    ?p.images
    :(p.imageUrl?[p.imageUrl]:[]);
 
- const imageArea=document.createElement('div');
+ 
+const imageArea=document.createElement('div');
 imageArea.className=isSponsored
  ?'sponsored-gallery'
  :'product-gallery';
@@ -151,34 +152,50 @@ img.alt=p.name||'منتج';
 
 let imageIndex=0;
 
-const prev=document.createElement('button');
-prev.type='button';
-prev.textContent='❮';
-prev.className='gallery-prev';
-
-const next=document.createElement('button');
-next.type='button';
-next.textContent='❯';
-next.className='gallery-next';
+const thumbnails=document.createElement('div');
+thumbnails.className='product-thumbnails';
 
 function showGalleryImage(){
  img.src=imgs[imageIndex]||placeholder;
+
+ thumbnails.querySelectorAll('img').forEach((thumb,i)=>{
+  thumb.classList.toggle('active',i===imageIndex);
+ });
 }
 
-prev.onclick=()=>{
- imageIndex=(imageIndex-1+imgs.length)%imgs.length;
- showGalleryImage();
-};
+if(imgs.length>1){
+ imgs.forEach((src,i)=>{
+  const thumb=document.createElement('img');
+  thumb.src=src;
+  thumb.alt='صورة '+(i+1);
+  thumb.onclick=()=>{
+   imageIndex=i;
+   showGalleryImage();
+  };
+  thumbnails.append(thumb);
+ });
+}
 
-next.onclick=()=>{
- imageIndex=(imageIndex+1)%imgs.length;
+let touchStartX=0;
+
+img.addEventListener('touchstart',e=>{
+ touchStartX=e.changedTouches[0].screenX;
+},{passive:true});
+
+img.addEventListener('touchend',e=>{
+ const delta=e.changedTouches[0].screenX-touchStartX;
+
+ if(Math.abs(delta)<40||imgs.length<2)return;
+
+ imageIndex=(imageIndex+(delta<0?1:-1)+imgs.length)%imgs.length;
  showGalleryImage();
-};
+},{passive:true});
 
 imageArea.append(img);
 
 if(imgs.length>1){
- imageArea.append(prev,next);
+ imageArea.append(thumbnails);
+ showGalleryImage();
 }
 
  const h=document.createElement('h3');
