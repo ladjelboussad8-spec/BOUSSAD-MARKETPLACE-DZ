@@ -367,7 +367,7 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
     border-radius:13px;
   }
 }
-/* معرض الصور للمنتجات الممولة فقط */
+/* صور المنتجات الممولة فقط دون قص */
 .sponsored-gallery{
   display:flex;
   flex-direction:column;
@@ -379,11 +379,12 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
 .sponsored-gallery .product-img{
   width:96vw !important;
   max-width:1100px !important;
-  aspect-ratio:1 / 1;
   height:auto !important;
-  object-fit:cover !important;
+  aspect-ratio:auto !important;
+  object-fit:contain !important;
   border:5px solid #000;
   border-radius:20px;
   display:block;
+  margin:0 auto;
   touch-action:pan-y;
 }
