@@ -164,16 +164,40 @@ function showGalleryImage(){
 }
 
 if(imgs.length>1){
- imgs.forEach((src,i)=>{
-  const thumb=document.createElement('img');
-  thumb.src=src;
-  thumb.alt='صورة '+(i+1);
-  thumb.onclick=()=>{
-   imageIndex=i;
+ if(isSponsored){
+  imgs.forEach((src,i)=>{
+   const thumb=document.createElement('img');
+   thumb.src=src;
+   thumb.alt='صورة '+(i+1);
+   thumb.onclick=()=>{
+    imageIndex=i;
+    showGalleryImage();
+   };
+   thumbnails.append(thumb);
+  });
+ }else{
+  const prev=document.createElement('button');
+  prev.type='button';
+  prev.className='gallery-prev';
+  prev.textContent='❮';
+
+  const next=document.createElement('button');
+  next.type='button';
+  next.className='gallery-next';
+  next.textContent='❯';
+
+  prev.onclick=()=>{
+   imageIndex=(imageIndex-1+imgs.length)%imgs.length;
    showGalleryImage();
   };
-  thumbnails.append(thumb);
- });
+
+  next.onclick=()=>{
+   imageIndex=(imageIndex+1)%imgs.length;
+   showGalleryImage();
+  };
+
+  imageArea.append(prev,next);
+ }
 }
 
 let touchStartX=0;
@@ -193,11 +217,11 @@ img.addEventListener('touchend',e=>{
 
 imageArea.append(img);
 
-if(imgs.length>1){
+if(isSponsored&&imgs.length>1){
  imageArea.append(thumbnails);
- showGalleryImage();
 }
 
+showGalleryImage();
  const h=document.createElement('h3');
  h.textContent=p.name||'منتج';
 
