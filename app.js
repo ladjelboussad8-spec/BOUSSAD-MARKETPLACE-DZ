@@ -131,9 +131,9 @@ function renderProducts(){
 
  renderSponsored();
 }
-function cardFor(p){
+function cardFor(p,isSponsored=false){
  const card=document.createElement('article');
- card.className='card';
+ card.className=isSponsored?'card sponsored-card':'card';
 
  const imgs=Array.isArray(p.images)&&p.images.length
    ?p.images
