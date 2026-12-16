@@ -260,3 +260,41 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   object-fit:contain !important;
   margin:5px auto !important;
 }
+.sponsored-gallery{
+  position:relative;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.sponsored-gallery .product-img{
+  width:85vw !important;
+  max-width:1100px !important;
+  height:auto !important;
+  object-fit:contain;
+}
+
+.sponsored-gallery .gallery-prev,
+.sponsored-gallery .gallery-next{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  background:#d8ad32;
+  color:#000;
+  border:0;
+  border-radius:50%;
+  width:42px;
+  height:42px;
+  font-size:22px;
+  cursor:pointer;
+}
+
+.sponsored-gallery .gallery-prev{
+  left:5px;
+}
+
+.sponsored-gallery .gallery-next{
+  right:5px;
+}
