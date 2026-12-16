@@ -221,3 +221,11 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
 .sponsored-card .admin-product-actions button{
   display:inline-block;
 }
+/* إزالة الإطار الأصفر والأبيض من قسم المنتجات الممولة */
+#sponsoredSection{
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding:0 !important;
+}
