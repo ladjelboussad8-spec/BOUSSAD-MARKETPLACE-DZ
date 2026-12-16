@@ -235,7 +235,7 @@ const makeLine=()=>({
  order.textContent='أطلب الآن';
  card.append(h,price,imageArea,order);
 }else{
- card.append(img,h,cat,desc,price,add,order);
+ card.append(imageArea,h,cat,desc,price,add,order);
  }
 
  if(isAdmin()){
