@@ -259,7 +259,7 @@ $('cancelEditBtn').classList.remove('hidden');
 function renderSponsored(){
  const list=productsCache.filter(p=>p.sponsored);$('sponsoredProducts').replaceChildren();
  if(!list.length){$('sponsoredSection').classList.add('empty-sponsored');$('sponsoredProducts').innerHTML='<p class="muted">لا توجد منتجات ممولة حالياً.</p>';return}
- $('sponsoredSection').classList.remove('empty-sponsored');list.forEach(p=>$('sponsoredProducts').append(cardFor(p)));
+ $('sponsoredSection').classList.remove('empty-sponsored');list.forEach(p=>$('sponsoredProducts').append(cardFor(p,true)));
 }
 async function loadProducts(){ $('products').innerHTML='<p class="muted">جار تحميل المنتجات...</p>';try{const snap=await getDocs(collection(db,'products'));productsCache=snap.docs.map(d=>({id:d.id,...d.data()}));productsCache.sort((a,b)=>dateOf(b)-dateOf(a));renderProducts()}catch(e){$('products').textContent='تعذر تحميل المنتجات: '+e.message}}
 function dateOf(o){return o?.createdAt?.toDate?o.createdAt.toDate():o?.createdAt?new Date(o.createdAt):new Date(0)}
