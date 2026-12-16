@@ -187,14 +187,14 @@ const makeLine=()=>({
  };
 
  const order=document.createElement('button');
- order.textContent='أطلب الآن';
+ order.textContent='اطلب المنتج';
  order.onclick=()=>{
    cart=[makeLine()];
    renderCart();
    openCheckout();
  };
 
- card.append(h,price,img,order);
+ card.append(img,h,cat,desc,price,add,order);
 
  if(isAdmin()){
    const admin=document.createElement('div');
