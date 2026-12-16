@@ -395,3 +395,14 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
     border-radius:13px;
   }
 }
+@media(max-width:560px){
+  .product-gallery .product-img,
+  .sponsored-gallery .product-img{
+    width:96vw !important;
+    max-width:96vw !important;
+    aspect-ratio:1 / 1;
+    height:auto !important;
+    border-width:5px;
+    border-radius:20px;
+  }
+}
