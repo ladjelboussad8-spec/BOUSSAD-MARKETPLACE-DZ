@@ -187,6 +187,7 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   box-shadow:none !important;
   display:block;
   margin:10px auto;
+  text-align:center;
 }
 
 .sponsored-card .product-category,
