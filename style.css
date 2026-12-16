@@ -204,3 +204,19 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   width:100%;
   margin-top:10px;
 }
+/* زر الطلب في المنتجات الممولة */
+.sponsored-card > button:not(.danger){
+  display:block;
+}
+
+/* إبقاء أزرار الإدارة ظاهرة */
+.sponsored-card .admin-product-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.sponsored-card .admin-product-actions button{
+  display:inline-block;
+}
