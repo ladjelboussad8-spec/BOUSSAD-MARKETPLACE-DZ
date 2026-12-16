@@ -300,3 +300,33 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
 .sponsored-gallery .gallery-next{
   right:5px;
 }
+.product-gallery{
+  position:relative;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.product-gallery .gallery-prev,
+.product-gallery .gallery-next{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+  background:transparent;
+  color:#d8ad32;
+  border:0;
+  padding:5px;
+  font-size:28px;
+  cursor:pointer;
+  box-shadow:none;
+}
+
+.product-gallery .gallery-prev{
+  left:5px;
+}
+
+.product-gallery .gallery-next{
+  right:5px;
+}
