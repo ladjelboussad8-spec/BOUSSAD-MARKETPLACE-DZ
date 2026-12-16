@@ -281,14 +281,16 @@ main{max-width:1200px;margin:18px auto;padding:0 14px}.toolbar{display:flex;gap:
   top:50%;
   transform:translateY(-50%);
   z-index:2;
-  background:#d8ad32;
-  color:#000;
+  background:transparent;
+  color:#d8ad32;
   border:0;
-  border-radius:50%;
-  width:42px;
-  height:42px;
-  font-size:22px;
+  border-radius:0;
+  width:auto;
+  height:auto;
+  padding:5px;
+  font-size:32px;
   cursor:pointer;
+  box-shadow:none;
 }
 
 .sponsored-gallery .gallery-prev{
