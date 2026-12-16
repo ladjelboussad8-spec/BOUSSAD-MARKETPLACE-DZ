@@ -140,7 +140,9 @@ function cardFor(p,isSponsored=false){
    :(p.imageUrl?[p.imageUrl]:[]);
 
  const imageArea=document.createElement('div');
-imageArea.className='sponsored-gallery';
+imageArea.className=isSponsored
+ ?'sponsored-gallery'
+ :'product-gallery';
 
 const img=document.createElement('img');
 img.className='product-img';
@@ -175,7 +177,7 @@ next.onclick=()=>{
 
 imageArea.append(img);
 
-if(isSponsored && imgs.length>1){
+if(imgs.length>1){
  imageArea.append(prev,next);
 }
 
